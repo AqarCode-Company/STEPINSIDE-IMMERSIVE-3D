@@ -1,18 +1,70 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Google AI Studio App</title>
-    <meta name="description" content="An application built with Google AI Studio." />
-    <meta property="og:title" content="My Google AI Studio App" />
-    <meta property="og:description" content="An application built with Google AI Studio." />
+    <title>StepInside — 3D, AR &amp; Virtual Commerce Platform</title>
+    <meta
+      name="description"
+      content="StepInside transforms physical retail products, e-commerce catalogs, and 2D floor plans into interactive 3D experiences, WebAR previews, and walkable real estate tours."
+    />
+    <meta property="og:title" content="StepInside — 3D, AR & Virtual Commerce Platform" />
+    <meta
+      property="og:description"
+      content="Egyptian virtual commerce technology studio delivering browser-based 3D product viewers, AR e-commerce, 2D-to-3D conversion, and interactive real estate."
+    />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://stepinside.me/" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#2563EB" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var storedTheme = localStorage.getItem('stepinside-theme') || 'system';
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = storedTheme === 'dark' || (storedTheme === 'system' && prefersDark);
+          if (isDark) document.documentElement.classList.add('dark');
+          else document.documentElement.classList.remove('dark');
+
+          var lang = localStorage.getItem('stepinside-lang') || 'en';
+          document.documentElement.lang = lang;
+          document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        } catch (e) {}
+      })();
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "StepInside Virtual Commerce",
+        "url": "https://stepinside.me/",
+        "email": "info@stepinside.me",
+        "foundingDate": "2021",
+        "founder": {
+          "@type": "Person",
+          "name": "Hossam Sami"
+        },
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Alexandria",
+          "addressCountry": "EG"
+        },
+        "sameAs": [
+          "https://eg.linkedin.com/company/stepinsidevcommerce"
+        ]
+      }
+    </script>
   </head>
-  <body>
+  <body class="bg-slate-50 text-slate-900 dark:bg-[#0B0F17] dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

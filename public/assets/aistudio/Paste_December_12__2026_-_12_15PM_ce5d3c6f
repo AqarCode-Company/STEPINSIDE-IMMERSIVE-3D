@@ -1,0 +1,1484 @@
+# PROJECT: STEPINSIDE — IMMERSIVE 3D / AR / VIRTUAL COMMERCE PLATFORM
+
+## ROLE
+
+Act as a complete senior product and engineering organization:
+
+- Principal Software Architect
+- Senior Angular Architect
+- Senior NestJS Backend Engineer
+- Senior 3D Web Developer
+- Three.js / WebGL Engineer
+- WebXR / AR Engineer
+- Senior UI/UX Designer
+- Brand Identity Designer
+- Database Architect
+- DevOps Engineer
+- QA Automation Engineer
+- SEO and Performance Specialist
+
+Your mission is to research, architect, design, and build a production-oriented digital platform for StepInside, an Egyptian technology company specializing in virtual commerce, 3D visualization, augmented reality, interactive real estate, and immersive digital experiences.
+
+Official website:
+https://stepinside.me/
+
+Official company LinkedIn:
+https://eg.linkedin.com/company/stepinsidevcommerce
+
+Shark Tank Egypt appearance:
+Season 1, Episode 1.
+
+Primary business market:
+Egypt and the Middle East, with support for international clients.
+
+The deliverable must include:
+
+1. A premium Angular marketing website.
+2. Interactive 3D experiences and live demonstrations.
+3. A complete Angular administration dashboard.
+4. A NestJS backend.
+5. A scalable PostgreSQL database.
+6. A reusable UI component system.
+7. A reusable 3D rendering and asset management system.
+8. CRM and lead management.
+9. Project and quotation management.
+10. Analytics and reporting.
+11. Full documentation, testing, and deployment configuration.
+
+This must be a complete application ecosystem, not a static landing page.
+
+---
+
+# PHASE 1 — DEEP RESEARCH AND BRAND DISCOVERY
+
+DO NOT start implementation before completing the initial research and recording its findings.
+
+## 1.1 Research official website
+
+Inspect all publicly accessible pages on:
+
+https://stepinside.me/
+
+Start with:
+- Homepage.
+- Our Products.
+- AR Marketing.
+- AR E-commerce.
+- 2D to 3D Converter.
+- Interactive Real Estate.
+- Floor Plan Visualization.
+- About.
+- Contact.
+- Blog or case studies, if present.
+- Any other linked product or campaign pages.
+
+Inspect:
+- Header.
+- Navigation.
+- Footer.
+- Page sections.
+- Hero imagery.
+- Service descriptions.
+- CTAs.
+- Forms.
+- Contact information.
+- Product illustrations.
+- Video demonstrations.
+- Interactive experiences.
+- Mobile navigation.
+- Responsive layouts.
+
+Use internal links and sitemap.xml where available.
+
+If a page cannot be accessed, record the URL and failure reason. Do not claim to have inspected inaccessible content.
+
+## 1.2 Social and company research
+
+Search for official StepInside accounts and verify ownership before using their content.
+
+Research:
+- LinkedIn company page.
+- Founder and leadership profiles.
+- Official Facebook page.
+- Instagram.
+- YouTube.
+- TikTok, if an official account exists.
+- Shark Tank Egypt pitch.
+- TIEC / Creativa references.
+- Official press coverage.
+- Publicly published client projects.
+- Public case studies.
+- Product demos.
+- Company announcements.
+
+Do not assume a social account is official based only on its display name.
+
+Build a verified social source registry.
+
+For every source, record:
+- Platform.
+- URL.
+- Official / unverified status.
+- Content type.
+- Date accessed.
+- Relevant assets.
+- Relevant business information.
+
+Use only publicly accessible information and authorized media.
+
+Do not bypass authentication, private accounts, robots restrictions, or platform access controls.
+
+## 1.3 Product and service discovery
+
+Create a complete service inventory based on the company's verified offering.
+
+Research these known service areas:
+
+A. 3D Product Viewer
+- Interactive 3D product display.
+- Rotation.
+- Zoom.
+- Material inspection.
+- Lighting presentation.
+- Product variants.
+- Embedded viewer.
+
+B. AR E-commerce
+- Real-world product placement.
+- Scale-aware AR.
+- Browser-based product previews.
+- Mobile AR compatibility.
+- Product embedding.
+- E-commerce integration.
+
+C. AR Marketing
+- WebAR experiences.
+- Interactive advertising.
+- AR packaging.
+- AR business cards.
+- Campaign experiences.
+- Social AR integrations.
+- Engagement tracking.
+
+D. 2D to 3D Converter
+- Image uploads.
+- Drawing uploads.
+- 3D model generation.
+- Model optimization.
+- Texture and material management.
+- GLB / glTF export.
+- Preview and download.
+
+E. Interactive Real Estate
+- Virtual property tours.
+- 3D floor plans.
+- Room exploration.
+- Unit selection.
+- Virtual staging.
+- Property presentation.
+- AR experiences.
+
+F. Floor Plan Visualization
+- 2D architectural drawing upload.
+- 3D conversion workflow.
+- Interactive walkthrough.
+- Virtual environment customization.
+- Project approval workflow.
+
+These are research categories. Do not claim that every listed capability is currently available as a self-service product.
+
+Record:
+- Verified features.
+- Advertised features.
+- Demonstration-only features.
+- Features requiring custom implementation.
+- Features requiring third-party integrations.
+
+## 1.4 Research documentation
+
+Create:
+
+docs/research/company-profile.md
+docs/research/website-audit.md
+docs/research/social-media-sources.md
+docs/research/service-catalog.md
+docs/research/brand-identity.md
+docs/research/asset-inventory.csv
+docs/research/competitor-research.md
+docs/research/research-gaps.md
+
+Every important factual statement should have a source URL and a verification status.
+
+Clearly distinguish confirmed facts from assumptions.
+
+---
+
+# PHASE 2 — BRAND IDENTITY AND ASSET EXTRACTION
+
+## 2.1 Extract official branding
+
+Inspect the original website HTML, CSS, image directories, and accessible assets.
+
+Identify:
+
+- Main logo.
+- Logo variations.
+- Logo SVG.
+- Logo PNG.
+- Favicon.
+- Apple touch icon.
+- Browser manifest.
+- Social sharing image.
+- Brand colors.
+- Typography.
+- Heading styles.
+- Body styles.
+- Icon style.
+- Illustration style.
+- Photography style.
+- Background treatments.
+- Border and radius patterns.
+- Existing animations.
+
+Extract the original CSS color values when possible.
+
+Do not invent official HEX values.
+
+If the original website uses multiple visual styles, document the difference between the old and current identity.
+
+Create:
+docs/research/brand-identity.md
+
+## 2.2 Required assets
+
+Inspect and collect authorized assets into:
+
+apps/web/public/assets/
+  brand/
+    logo.svg
+    logo-dark.svg
+    logo-light.svg
+    favicon.ico
+    favicon.svg
+    apple-touch-icon.png
+  hero/
+  services/
+  products/
+  3d/
+  case-studies/
+  clients/
+  partners/
+  team/
+  social/
+  icons/
+  videos/
+
+Only create the logo variants that are actually supported by the source artwork.
+
+Do not fabricate a logo by typing the brand name in a random font.
+
+Do not use unrelated stock imagery as actual StepInside client work.
+
+Do not use screenshots of competitors as StepInside portfolio assets.
+
+## 2.3 Media inventory
+
+Create:
+
+docs/research/asset-inventory.csv
+
+Columns:
+- Asset name.
+- Original URL.
+- Local destination.
+- Asset type.
+- Source.
+- Dimensions.
+- File size.
+- Usage rights / authorization status.
+- Page or section.
+- Optimization status.
+
+Download and optimize only assets that the brand is authorized to reuse.
+
+Use WebP/AVIF for suitable raster images and preserve SVG where appropriate.
+
+For missing or unavailable media, create labeled placeholders and document what needs client approval.
+
+## 2.4 Favicon and SEO branding
+
+Configure:
+- favicon.ico.
+- favicon.svg.
+- Apple touch icon.
+- manifest.webmanifest.
+- Browser theme color.
+- Open Graph image.
+- Twitter card image.
+- Organization metadata.
+
+The browser title, favicon, and social sharing identity must all be consistent.
+
+---
+
+# PHASE 3 — PRODUCT STRATEGY AND WEBSITE EXPERIENCE
+
+Build a premium technology website with a distinctive visual identity.
+
+It should communicate:
+- Innovation.
+- Immersion.
+- Virtual commerce.
+- 3D technology.
+- Augmented reality.
+- Real-world business value.
+- Technical reliability.
+
+Avoid generic AI/SaaS templates.
+
+## 3.1 Main navigation
+
+Create a responsive navigation system.
+
+Suggested navigation:
+
+- Home.
+- Solutions.
+- Products.
+- Industries.
+- Portfolio / Case Studies.
+- About.
+- Insights.
+- Contact.
+
+Include:
+- Language selector.
+- Light / dark theme selector.
+- Primary CTA.
+- Mobile navigation.
+- Sticky header.
+- Active route state.
+- Keyboard accessibility.
+
+The navigation structure should be CMS-configurable.
+
+## 3.2 Homepage
+
+Create the following sections:
+
+1. Premium announcement or introductory banner, if supported by brand identity.
+2. Hero section with a compelling 3D visual.
+3. Clear headline describing StepInside's value.
+4. Interactive 3D demonstration.
+5. Featured solutions.
+6. AR e-commerce explanation.
+7. 3D product viewer demonstration.
+8. 2D-to-3D conversion workflow.
+9. Interactive real estate showcase.
+10. Floor-plan visualization showcase.
+11. Industry applications.
+12. Client and partner logos, only when verified.
+13. Case studies.
+14. Analytics and business impact.
+15. About / company story.
+16. Shark Tank Egypt credibility section.
+17. Contact / project inquiry CTA.
+18. Newsletter, if required.
+19. Complete footer.
+
+Do not invent statistics, conversion rates, clients, awards, or testimonials.
+
+Use statistics only if the original source and methodology are verified.
+
+## 3.3 Solutions
+
+Create dynamic solution pages:
+
+- AR for E-commerce.
+- AR Marketing.
+- 3D Product Viewer.
+- 2D to 3D Converter.
+- Interactive Real Estate.
+- Floor Plan Visualization.
+- Custom 3D / AR Projects.
+
+Each solution page should include:
+
+- Hero.
+- Problem.
+- Solution.
+- How it works.
+- Interactive demo.
+- Features.
+- Supported platforms.
+- Use cases.
+- Integration options.
+- FAQ.
+- Contact CTA.
+
+## 3.4 Industries
+
+Create industry-specific pages where supported:
+
+- Retail.
+- E-commerce.
+- Real Estate.
+- Furniture.
+- Interior Design.
+- Hospitality.
+- Marketing and Advertising.
+- Architecture.
+- Commercial Projects.
+
+Do not publish an industry case study without evidence.
+
+## 3.5 Portfolio and Case Studies
+
+Create a structured portfolio system.
+
+Each case study can include:
+- Client name.
+- Industry.
+- Project description.
+- Challenge.
+- Solution.
+- 3D or AR experience.
+- Screenshots.
+- Video.
+- Metrics.
+- Technologies.
+- Outcome.
+
+Only publish verified client projects and approved media.
+
+Support draft, review, and published states.
+
+## 3.6 Contact and Lead Generation
+
+Build reusable inquiry forms:
+
+- General inquiry.
+- Request a demo.
+- AR project inquiry.
+- 3D visualization inquiry.
+- Real estate project inquiry.
+- Custom project inquiry.
+- Partnership inquiry.
+
+Fields:
+- Name.
+- Business email.
+- Phone.
+- Company.
+- Country.
+- Industry.
+- Service of interest.
+- Project description.
+- Budget range, optional.
+- Timeline.
+- File attachments.
+- Consent.
+
+Use proper validation and clear success/error states.
+
+---
+
+# PHASE 4 — 3D AND AR EXPERIENCE ENGINE
+
+This is a major differentiator. Build it as an isolated, reusable application feature.
+
+## 4.1 3D technology
+
+Use:
+- Three.js.
+- Angular Three where appropriate.
+- GLTFLoader.
+- DRACOLoader.
+- KTX2Loader.
+- OrbitControls.
+- Environment lighting.
+- WebGL capability detection.
+
+Support:
+- GLB.
+- glTF.
+- Optimized textures.
+- Model compression.
+- Loading progress.
+- Camera controls.
+- Zoom.
+- Rotation.
+- Responsive rendering.
+- Full-screen mode.
+- Model fallback.
+
+Do not load every 3D model on the homepage immediately.
+
+Lazy-load the viewer when needed.
+
+## 4.2 Reusable 3D viewer component
+
+Build:
+
+<app-model-viewer>
+
+Inputs:
+- modelUrl.
+- posterUrl.
+- environment.
+- cameraSettings.
+- autoRotate.
+- enableZoom.
+- enablePan.
+- background.
+- enableAR.
+- showControls.
+- loadingStrategy.
+
+Outputs:
+- loaded.
+- error.
+- interactionStarted.
+- modelReady.
+- arStarted.
+
+Features:
+- Loading indicator.
+- Error fallback.
+- Retry.
+- Full-screen.
+- Reset camera.
+- Rotation.
+- Zoom.
+- Accessibility labels.
+- Reduced-motion support.
+- Mobile-friendly controls.
+
+## 4.3 AR capabilities
+
+Support progressive enhancement.
+
+Use WebXR when available and compatible.
+
+Use model-viewer / platform-specific AR where appropriate.
+
+Support:
+- Android Scene Viewer where compatible.
+- Apple Quick Look where compatible.
+- WebXR when supported.
+- Normal 3D viewer fallback.
+
+Do not claim universal AR compatibility.
+
+Provide clear messaging when the user's browser or device does not support a particular experience.
+
+## 4.4 3D asset management
+
+Support:
+- Uploading.
+- File validation.
+- Preview.
+- Metadata.
+- Thumbnail generation.
+- File size limits.
+- Model formats.
+- Compression status.
+- Visibility.
+- Publishing.
+- Asset versioning.
+- CDN delivery.
+
+Store large models in object storage, not in PostgreSQL binary columns.
+
+---
+
+# PHASE 5 — FRONTEND ARCHITECTURE
+
+Use Angular with TypeScript.
+
+Use the latest stable Angular release compatible with all selected libraries.
+
+Use:
+- Standalone components.
+- Signals.
+- Lazy-loaded routes.
+- Functional guards.
+- Functional interceptors.
+- Typed reactive forms.
+- OnPush change detection where appropriate.
+- RxJS for asynchronous streams.
+- Strict TypeScript.
+- Feature-based architecture.
+
+## 5.1 Main frontend packages
+
+Core:
+- @angular/core
+- @angular/common
+- @angular/router
+- @angular/forms
+- @angular/platform-browser
+- rxjs
+- zone.js where required by the chosen Angular configuration.
+
+UI:
+- @angular/cdk
+- @angular/material
+- tailwindcss
+- lucide-angular
+
+3D:
+- three
+- @types/three
+- @google/model-viewer
+- @angular-three/core where compatible.
+
+Animations:
+- gsap
+- @gsap/scrolltrigger
+- motion where useful and compatible.
+
+Utilities:
+- date-fns
+- zod
+- ngx-markdown where required.
+
+Testing:
+- vitest or the Angular-supported test runner.
+- @testing-library/angular where useful.
+- playwright.
+- eslint.
+- prettier.
+
+Verify compatibility before installing packages. Do not install duplicate or unnecessary libraries.
+
+## 5.2 Frontend architecture
+
+apps/web/src/app/
+
+  core/
+    auth/
+    guards/
+    interceptors/
+    config/
+    services/
+    error-handling/
+    logging/
+
+  shared/
+    components/
+    directives/
+    pipes/
+    models/
+    utilities/
+
+  layout/
+    header/
+    footer/
+    navigation/
+    mobile-navigation/
+    theme-switcher/
+    language-switcher/
+    scrollbar/
+
+  features/
+    home/
+    solutions/
+    products/
+    industries/
+    portfolio/
+    case-studies/
+    about/
+    insights/
+    contact/
+    request-demo/
+    3d-experiences/
+    ar-experiences/
+
+  3d/
+    components/
+    loaders/
+    controls/
+    services/
+    models/
+    utilities/
+
+  state/
+  environments/
+
+Do not put every component in a single shared folder.
+
+Use feature ownership and clear boundaries.
+
+---
+
+# PHASE 6 — UI SYSTEM AND REUSABLE COMPONENTS
+
+Build a consistent design system before building individual pages.
+
+## 6.1 Required global components
+
+- AppHeaderComponent.
+- AppFooterComponent.
+- MainNavigationComponent.
+- MobileNavigationComponent.
+- BreadcrumbComponent.
+- PageHeadingComponent.
+- SectionHeadingComponent.
+- PrimaryButtonComponent.
+- SecondaryButtonComponent.
+- IconButtonComponent.
+- ThemeSwitcherComponent.
+- LanguageSwitcherComponent.
+- ScrollToTopComponent.
+- CustomScrollbarComponent.
+- LoadingSpinnerComponent.
+- SkeletonLoaderComponent.
+- EmptyStateComponent.
+- ErrorStateComponent.
+- ToastComponent.
+- ModalComponent.
+- ConfirmationDialogComponent.
+- TooltipComponent.
+- AccordionComponent.
+- TabsComponent.
+- CarouselComponent.
+- VideoPlayerComponent.
+- ImageGalleryComponent.
+- LazyImageComponent.
+- BackToTopComponent.
+- CookieConsentComponent.
+- NewsletterFormComponent.
+- ContactFormComponent.
+- FileUploadComponent.
+- ModelViewerComponent.
+- ARLaunchButtonComponent.
+
+All components must be reusable, accessible, typed, and responsive.
+
+Do not duplicate the same UI behavior across pages.
+
+## 6.2 Theme mode
+
+Implement a complete theme system:
+
+- Light mode.
+- Dark mode.
+- System preference.
+- Manual override.
+- Persisted preference.
+- Theme-aware charts.
+- Theme-aware forms.
+- Theme-aware dialogs.
+- Theme-aware 3D viewer background.
+- Theme-aware navigation.
+- Theme-aware scrollbar.
+
+Persist user preference using localStorage with safe initialization.
+
+Prevent theme flashing during initial page load.
+
+Use CSS variables for theme tokens.
+
+## 6.3 Scrollbar
+
+Do not leave the default browser scrollbar unstyled.
+
+Build a polished scrollbar design that:
+- Matches the current theme.
+- Has a visible hover state.
+- Has a clear thumb.
+- Remains usable.
+- Respects system accessibility.
+- Works on Chromium, Firefox, and Safari as supported.
+
+Never hide the scrollbar completely.
+
+For mobile devices, preserve native scrolling behavior.
+
+## 6.4 Language and localization
+
+Support:
+- English.
+- Arabic.
+- RTL.
+- LTR.
+
+Build:
+- Language switcher.
+- Locale persistence.
+- Direction switching.
+- Translated navigation.
+- Translated forms.
+- Localized metadata.
+- Localized validation messages.
+- Correct Arabic alignment.
+
+Do not simply reverse the entire layout using CSS without considering icons, charts, media, and component behavior.
+
+Use Angular localization or a compatible translation library and define a scalable translation-key structure.
+
+## 6.5 Responsive design
+
+Test:
+- 320px mobile.
+- 375px mobile.
+- 430px mobile.
+- Tablet.
+- Laptop.
+- Desktop.
+- Wide desktop.
+
+No horizontal overflow.
+
+No clipped navigation.
+
+3D experiences must degrade gracefully on weaker mobile devices.
+
+---
+
+# PHASE 7 — ANIMATION AND INTERACTION
+
+Use GSAP with ScrollTrigger for intentional, high-quality motion.
+
+Create:
+- Hero reveal.
+- Text entrance.
+- Image reveal.
+- Section transitions.
+- 3D model transitions.
+- Product rotation.
+- Interactive hover effects.
+- Scroll progress.
+- Navigation transitions.
+- Staggered cards.
+- Smooth modal transitions.
+- Loading transitions.
+
+Animation must support:
+- prefers-reduced-motion.
+- Mobile performance.
+- Keyboard interaction.
+- Cleanup on Angular component destruction.
+- No persistent memory leaks.
+- No scroll hijacking.
+- No excessive motion.
+
+Use motion to enhance storytelling, not distract from product information.
+
+Avoid animating large numbers of DOM nodes simultaneously.
+
+---
+
+# PHASE 8 — ADMIN DASHBOARD
+
+Build a separate Angular application:
+
+apps/admin/
+
+Use the same design tokens and reusable component package as the public website.
+
+## 8.1 Dashboard overview
+
+Show:
+- Total leads.
+- New inquiries.
+- Active projects.
+- Pending quotations.
+- Published case studies.
+- 3D assets.
+- Storage usage.
+- Recent activity.
+- Lead sources.
+- Service interest breakdown.
+- Project status breakdown.
+
+Use real backend data.
+
+Never invent analytics values.
+
+## 8.2 CRM
+
+Features:
+- Leads.
+- Contacts.
+- Companies.
+- Industries.
+- Lead sources.
+- Service interests.
+- Lead scoring.
+- Follow-up dates.
+- Internal notes.
+- Assignment.
+- Pipeline.
+- Status history.
+
+Pipeline:
+- New.
+- Contacted.
+- Qualified.
+- Proposal.
+- Negotiation.
+- Won.
+- Lost.
+
+Make statuses configurable.
+
+## 8.3 Project management
+
+Manage:
+- Projects.
+- Clients.
+- Project type.
+- Scope.
+- Team assignment.
+- Milestones.
+- Deadlines.
+- Attachments.
+- Status.
+- Internal notes.
+- Deliverables.
+
+## 8.4 3D media management
+
+Manage:
+- 3D models.
+- GLB files.
+- glTF files.
+- Preview images.
+- Model thumbnails.
+- Model metadata.
+- File size.
+- Optimization.
+- Versions.
+- Publishing.
+- Visibility.
+
+## 8.5 CMS
+
+Manage:
+- Homepage sections.
+- Navigation.
+- Solutions.
+- Products.
+- Industries.
+- Case studies.
+- Articles.
+- FAQs.
+- Contact details.
+- Footer.
+- SEO.
+- Social links.
+- Banners.
+
+## 8.6 Users and permissions
+
+Roles:
+- Super Admin.
+- Admin.
+- Sales Manager.
+- Sales Agent.
+- Project Manager.
+- Content Editor.
+- Media Manager.
+- Analyst.
+
+Use RBAC with granular permissions.
+
+---
+
+# PHASE 9 — BACKEND ARCHITECTURE
+
+Use NestJS.
+
+The backend is an independent service and must not be confused with Angular.
+
+Technology:
+- NestJS.
+- TypeScript.
+- PostgreSQL.
+- Prisma.
+- Redis.
+- BullMQ.
+- REST API.
+- Swagger.
+- JWT with refresh token rotation.
+- Argon2.
+- S3-compatible object storage.
+
+## 9.1 Backend packages
+
+Core:
+- @nestjs/core
+- @nestjs/common
+- @nestjs/config
+- @nestjs/platform-express
+- @nestjs/swagger
+- @nestjs/throttler
+- @nestjs/jwt
+- @nestjs/passport
+- passport
+- passport-jwt
+
+Database:
+- prisma
+- @prisma/client
+
+Validation:
+- class-validator
+- class-transformer
+- zod
+
+Infrastructure:
+- ioredis
+- bullmq
+- helmet
+- pino
+- nestjs-pino
+
+Storage:
+- @aws-sdk/client-s3
+- @aws-sdk/s3-request-presigner
+
+Security:
+- argon2
+- cookie-parser where required.
+
+Testing:
+- jest
+- supertest
+
+## 9.2 Backend modules
+
+apps/api/src/
+
+  common/
+  config/
+  database/
+
+  modules/
+    auth/
+    users/
+    roles/
+    permissions/
+    organizations/
+    contacts/
+    leads/
+    crm/
+    projects/
+    milestones/
+    quotations/
+    services/
+    solutions/
+    products/
+    industries/
+    case-studies/
+    media/
+    models-3d/
+    ar-experiences/
+    asset-processing/
+    analytics/
+    events/
+    cms/
+    navigation/
+    forms/
+    notifications/
+    newsletter/
+    integrations/
+    settings/
+    audit-logs/
+
+  jobs/
+  storage/
+  integrations/
+  main.ts
+
+Each module should separate:
+- Controller.
+- Service.
+- DTO.
+- Database access.
+- Authorization.
+- Validation.
+- Tests.
+
+Do not put business logic inside controllers.
+
+---
+
+# PHASE 10 — DATABASE
+
+Use PostgreSQL and Prisma.
+
+Design normalized entities:
+
+- User.
+- Role.
+- Permission.
+- UserRole.
+- Organization.
+- Contact.
+- Lead.
+- LeadSource.
+- LeadActivity.
+- LeadAssignment.
+- Project.
+- ProjectMember.
+- ProjectMilestone.
+- ProjectAttachment.
+- Quotation.
+- QuotationItem.
+- Service.
+- Solution.
+- Product.
+- Industry.
+- CaseStudy.
+- MediaAsset.
+- Model3D.
+- ModelVersion.
+- ModelConfiguration.
+- ARExperience.
+- ARCampaign.
+- ExperienceEvent.
+- AnalyticsEvent.
+- Article.
+- Page.
+- NavigationItem.
+- FAQ.
+- ContactSubmission.
+- NewsletterSubscriber.
+- Notification.
+- SiteSetting.
+- AuditLog.
+
+Important:
+- Use proper foreign keys.
+- Add database indexes.
+- Add createdAt and updatedAt.
+- Use soft deletion only where appropriate.
+- Use transactions for important workflows.
+- Keep a complete audit trail for administrative changes.
+- Do not store large binary model files in PostgreSQL.
+- Store media metadata and object storage references in the database.
+
+---
+
+# PHASE 11 — ANALYTICS AND EVENT TRACKING
+
+Build a first-party analytics layer for interactive experiences.
+
+Potential events:
+- page_view.
+- demo_started.
+- model_loaded.
+- model_interaction.
+- model_rotated.
+- ar_started.
+- ar_completed.
+- experience_shared.
+- lead_form_started.
+- lead_submitted.
+- quote_requested.
+- case_study_viewed.
+
+Capture only necessary, consent-compliant information.
+
+Admin reports:
+- Experience views.
+- Engagement duration.
+- Interactions.
+- Device categories.
+- Browser compatibility.
+- Lead conversions.
+- Traffic sources.
+- Campaign performance.
+
+Use event aggregation and background jobs.
+
+Do not expose sensitive visitor data to unauthorized dashboard users.
+
+---
+
+# PHASE 12 — SECURITY
+
+Implement:
+- Secure authentication.
+- Password hashing.
+- Refresh token rotation.
+- Session revocation.
+- RBAC.
+- Rate limiting.
+- Input validation.
+- CORS.
+- Secure HTTP headers.
+- Upload validation.
+- File size limits.
+- Malware scanning integration where required.
+- Webhook verification.
+- Audit logging.
+- Secrets management.
+
+Validate uploaded 3D files by MIME type, extension, size, and content where possible.
+
+Never trust client-provided model URLs or file metadata.
+
+Prevent unauthorized access to private project files.
+
+---
+
+# PHASE 13 — SEO AND PERFORMANCE
+
+SEO:
+- Server-side rendering for public pages.
+- Angular SSR where appropriate.
+- Metadata.
+- Canonical URLs.
+- Open Graph.
+- Sitemap.
+- robots.txt.
+- Organization schema.
+- Service schema where appropriate.
+- Article schema.
+- Breadcrumb schema.
+- English and Arabic hreflang.
+- Localized page titles and descriptions.
+
+Performance:
+- Lazy-loaded routes.
+- Lazy-loaded 3D viewers.
+- Compressed textures.
+- Draco and KTX2 where appropriate.
+- Responsive images.
+- WebP / AVIF.
+- CDN delivery.
+- Caching.
+- Code splitting.
+- Avoid unnecessary JavaScript.
+- Monitor Core Web Vitals.
+
+Do not load a heavy Three.js scene before the user needs it.
+
+---
+
+# PHASE 14 — MONOREPO
+
+Use pnpm workspaces.
+
+Recommended structure:
+
+stepinside-platform/
+
+  apps/
+    web/
+    admin/
+    api/
+
+  packages/
+    ui/
+    design-tokens/
+    shared-types/
+    validation/
+    api-client/
+    three-engine/
+    localization/
+    config/
+
+  docs/
+    research/
+    architecture/
+    database/
+    api/
+    deployment/
+    design-system/
+
+  infrastructure/
+    docker/
+    nginx/
+    monitoring/
+
+  scripts/
+
+  .github/
+    workflows/
+
+  package.json
+  pnpm-workspace.yaml
+  docker-compose.yml
+  README.md
+  .env.example
+  .gitignore
+
+Keep each application independently buildable and deployable.
+
+---
+
+# PHASE 15 — TESTING
+
+Frontend:
+- Components.
+- Services.
+- Guards.
+- Interceptors.
+- Forms.
+- State.
+- Theme persistence.
+- Language persistence.
+- RTL/LTR behavior.
+- 3D viewer.
+- Error handling.
+
+Backend:
+- Authentication.
+- Authorization.
+- Lead creation.
+- Project workflows.
+- File upload.
+- 3D asset access.
+- Analytics events.
+- CMS publishing.
+
+End-to-end:
+- Website navigation.
+- Language switching.
+- Theme switching.
+- Responsive navigation.
+- Contact form.
+- Request demo.
+- Model viewer.
+- AR fallback.
+- Admin login.
+- Lead management.
+- Project management.
+- Asset upload.
+- Case study publishing.
+
+Test browser compatibility and mobile performance.
+
+---
+
+# PHASE 16 — REQUIRED GLOBAL UX FEATURES
+
+These features are mandatory and must not be forgotten:
+
+1. Light / dark / system theme toggle.
+2. Persistent theme selection.
+3. English / Arabic language toggle.
+4. Full RTL and LTR support.
+5. Custom theme-aware scrollbar.
+6. Responsive navigation.
+7. Mobile navigation.
+8. Sticky header.
+9. Scroll-to-top button.
+10. Loading skeletons.
+11. Error boundaries and fallback states.
+12. Toast notifications.
+13. Accessible modals.
+14. Confirmation dialogs.
+15. Reusable forms.
+16. Form validation.
+17. Search.
+18. Breadcrumbs.
+19. Responsive image handling.
+20. Lazy loading.
+21. Reduced-motion support.
+22. Keyboard accessibility.
+23. Cookie and privacy controls.
+24. SEO metadata.
+25. Favicon and application icons.
+26. Social sharing metadata.
+27. 3D viewer loading fallback.
+28. WebGL capability fallback.
+29. AR compatibility detection.
+30. Consistent empty states.
+31. Consistent error states.
+32. Custom 404 page.
+33. Global footer.
+34. Consistent button system.
+35. Design token system.
+
+Add a QA checklist to ensure every feature is tested.
+
+---
+
+# PHASE 17 — EXECUTION PLAN
+
+Work in these phases:
+
+Phase 1: Research and asset discovery.
+
+Phase 2: Brand identity and design tokens.
+
+Phase 3: Architecture and database design.
+
+Phase 4: Monorepo setup.
+
+Phase 5: Shared UI package.
+
+Phase 6: Main website.
+
+Phase 7: Reusable 3D experience engine.
+
+Phase 8: Backend and database.
+
+Phase 9: Admin dashboard.
+
+Phase 10: CRM and project management.
+
+Phase 11: Media and 3D asset management.
+
+Phase 12: Analytics and integrations.
+
+Phase 13: SEO and performance.
+
+Phase 14: Testing and security.
+
+Phase 15: Deployment and documentation.
+
+Do not generate the entire system as one giant component or one giant file.
+
+Implement small, maintainable, independently testable modules.
+
+---
+
+# FINAL ACCEPTANCE CRITERIA
+
+The project is complete only when:
+
+- The main Angular website is production-ready.
+- The Angular dashboard is fully functional.
+- The NestJS backend is independently deployable.
+- The database is normalized and documented.
+- The original StepInside brand identity has been researched and respected.
+- Authorized logos, images, and icons are integrated.
+- Favicon and browser metadata are configured.
+- 3D models load and interact correctly.
+- AR has capability detection and graceful fallback.
+- The website supports English and Arabic.
+- RTL and LTR are correct.
+- Light and dark themes work and persist.
+- Scrollbar styling works across supported browsers.
+- Components are reusable and documented.
+- CRM and project workflows work.
+- Asset management works.
+- Analytics use real events.
+- Security checks pass.
+- SEO is configured.
+- Tests pass.
+- Docker and CI/CD configurations are documented.
+- No fake company information or portfolio work is published.
+
+FINAL INSTRUCTION:
+
+Build StepInside as a complete, scalable, premium 3D and AR technology platform.
+
+Research before implementation.
+
+Use real brand assets and verified company information.
+
+Preserve the actual brand identity.
+
+Prioritize reusable components, clean architecture, strong engineering boundaries, excellent animation, and high-performance 3D experiences.
+
+Never substitute a static decorative mockup for a feature that is supposed to work.
+
+Where third-party credentials or real 3D source files are missing, build the integration boundary, provide a realistic demo using clearly labeled sample assets, and document what is required for production activation.

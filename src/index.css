@@ -1,1 +1,98 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --si-canvas: #F8FAFC;
+  --si-surface: #FFFFFF;
+  --si-surface-muted: #F1F5F9;
+  --si-border: #E2E8F0;
+  --si-text: #0F172A;
+  --si-text-muted: #475569;
+  --si-accent: #2563EB;
+  --si-accent-hover: #1D4ED8;
+  --si-scrollbar-track: #F1F5F9;
+  --si-scrollbar-thumb: #CBD5E1;
+  --si-scrollbar-thumb-hover: #94A3B8;
+}
+
+.dark {
+  --si-canvas: #0B0F17;
+  --si-surface: #111827;
+  --si-surface-muted: #1E293B;
+  --si-border: #1F2937;
+  --si-text: #F8FAFC;
+  --si-text-muted: #94A3B8;
+  --si-accent: #3B82F6;
+  --si-accent-hover: #2563EB;
+  --si-scrollbar-track: #0F172A;
+  --si-scrollbar-thumb: #334155;
+  --si-scrollbar-thumb-hover: #475569;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: "DM Sans", "Cairo", system-ui, -apple-system, sans-serif;
+  }
+
+  html[dir="rtl"] {
+    font-family: "Cairo", "DM Sans", system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Plus Jakarta Sans", "Cairo", system-ui, sans-serif;
+  }
+
+  html[dir="rtl"] h1,
+  html[dir="rtl"] h2,
+  html[dir="rtl"] h3,
+  html[dir="rtl"] h4,
+  html[dir="rtl"] .font-display {
+    font-family: "Cairo", "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+
+  .font-mono, .tabular-nums {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom Theme-Aware Scrollbar (Desktop & Supported Browsers, preserves mobile native behavior) */
+@media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--si-scrollbar-thumb) var(--si-scrollbar-track);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--si-scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--si-scrollbar-thumb);
+    border-radius: 9999px;
+    border: 2px solid var(--si-scrollbar-track);
+    transition: background-color 150ms ease;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--si-scrollbar-thumb-hover);
+  }
+}
+
+/* Reduced Motion Compliance */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

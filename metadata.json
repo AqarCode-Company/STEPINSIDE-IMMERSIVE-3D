@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "StepInside — 3D, AR & Virtual Commerce Platform",
+  "description": "Immersive 3D product viewers, WebAR e-commerce, 2D-to-3D floor plan conversion, interactive real estate, and enterprise virtual commerce CRM platform built for StepInside.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

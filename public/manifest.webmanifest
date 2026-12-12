@@ -1,0 +1,16 @@
+{
+  "name": "StepInside Virtual Commerce",
+  "short_name": "StepInside",
+  "description": "Immersive 3D Product Viewers, WebAR E-Commerce, 2D-to-3D Conversion & Interactive Real Estate Platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0F17",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
