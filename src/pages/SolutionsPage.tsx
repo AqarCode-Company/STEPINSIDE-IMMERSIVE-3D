@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { Check } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { InquiryForm } from '../components/forms/InquiryForm';
+import { RevealOnScroll, SpotlightCard, StaggerGroup, StaggerItem } from '../components/motion';
 import {
   Breadcrumb,
   Card,
@@ -12,6 +13,15 @@ import {
 } from '../components/ui';
 
 const ModelViewer = lazy(() => import('../three/ModelViewer').then((m) => ({ default: m.ModelViewer })));
+const MaterialConfigurator3D = lazy(() =>
+  import('../three/MaterialConfigurator3D').then((m) => ({ default: m.MaterialConfigurator3D }))
+);
+const SpatialTourViewer = lazy(() =>
+  import('../three/SpatialTourViewer').then((m) => ({ default: m.SpatialTourViewer }))
+);
+const FloorPlanWorkbench = lazy(() =>
+  import('../three/FloorPlanWorkbench').then((m) => ({ default: m.FloorPlanWorkbench }))
+);
 
 export const SolutionsPage: React.FC = () => {
   const { bootstrap, activeSolutionSlug, locale, navigate, t } = useApp();
@@ -80,50 +90,58 @@ export const SolutionsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="space-y-2.5 pt-2">
+          <StaggerGroup immediate staggerDelay={0.04} className="space-y-2.5 pt-2">
             <div className="text-xs font-semibold text-slate-900 dark:text-white">
               {locale === 'ar' ? 'آلية العمل' : 'Workflow Steps'}
             </div>
             {active.howItWorks.map((step, i) => (
-              <div key={i} className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+              <StaggerItem key={i} className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300">
                 <Check className="w-4 h-4 text-blue-600 shrink-0" />
                 <span>{step[locale]}</span>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGroup>
 
           <div className="rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
             {active.verificationNote[locale]}
           </div>
         </div>
 
-        <div className="lg:col-span-6 space-y-4">
-          <Suspense fallback={<SkeletonBlock className="h-[440px] w-full rounded-2xl" />}>
-            <ModelViewer
-              modelType={active.demoModelId}
-              showModelSwitcher={false}
-              heightClass="h-[440px]"
-              label={active.title[locale]}
-            />
+        <RevealOnScroll immediate y={12} delay={0.1} className="lg:col-span-6 space-y-4">
+          <Suspense fallback={<SkeletonBlock className="h-[460px] w-full rounded-2xl" />}>
+            {active.slug === '3d-product-viewer' ? (
+              <MaterialConfigurator3D initialKind="armchair" heightClass="h-[460px]" />
+            ) : active.slug === 'interactive-real-estate' ? (
+              <SpatialTourViewer heightClass="h-[460px]" />
+            ) : active.slug === '2d-to-3d-converter' ? (
+              <FloorPlanWorkbench />
+            ) : (
+              <ModelViewer
+                modelType={active.demoModelId}
+                showModelSwitcher={false}
+                heightClass="h-[460px]"
+                label={active.title[locale]}
+              />
+            )}
           </Suspense>
           <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 h-44">
             <ResilientImage src={active.imageUrl} alt={active.title[locale]} className="w-full h-full object-cover" />
           </div>
-        </div>
+        </RevealOnScroll>
       </div>
 
       {/* Use Cases & Integrations */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="space-y-3">
+      <RevealOnScroll className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <SpotlightCard className="p-6 space-y-3">
           <SectionHeading title={locale === 'ar' ? 'حالات الاستخدام' : 'Use Cases'} />
           <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
             {active.useCases.map((uc, i) => (
               <li key={i}>• {uc[locale]}</li>
             ))}
           </ul>
-        </Card>
+        </SpotlightCard>
 
-        <Card className="space-y-3">
+        <SpotlightCard className="p-6 space-y-3">
           <SectionHeading title={locale === 'ar' ? 'التكامل والمنصات' : 'Integrations & Targets'} />
           <div className="text-sm text-slate-600 dark:text-slate-300 space-y-1.5">
             <div>
@@ -139,16 +157,18 @@ export const SolutionsPage: React.FC = () => {
               {active.integrations.join(' · ')}
             </div>
           </div>
-        </Card>
-      </div>
+        </SpotlightCard>
+      </RevealOnScroll>
 
       {/* Solution Inquiry */}
-      <Card padding="lg" className="space-y-6">
-        <SectionHeading
-          title={locale === 'ar' ? `اطلب عرضاً لخدمة ${active.title.ar}` : `Request ${active.title.en} Proposal`}
-        />
-        <InquiryForm defaultService={active.title.en} defaultInquiryType="Request a demo" />
-      </Card>
+      <RevealOnScroll>
+        <Card padding="lg" className="space-y-6">
+          <SectionHeading
+            title={locale === 'ar' ? `اطلب عرضاً لخدمة ${active.title.ar}` : `Request ${active.title.en} Proposal`}
+          />
+          <InquiryForm defaultService={active.title.en} defaultInquiryType="Request a demo" />
+        </Card>
+      </RevealOnScroll>
     </div>
   );
 };

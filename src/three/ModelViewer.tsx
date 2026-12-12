@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import {
   Box,
   Camera,
@@ -10,9 +11,12 @@ import {
   ChevronUp,
   Crosshair,
   Download,
+  FileBox,
+  Grid3x3,
   Maximize2,
   Minimize2,
   RotateCcw,
+  RotateCw,
   Ruler,
   Smartphone,
   Sun,
@@ -30,6 +34,11 @@ import {
   Tooltip,
 } from '../components/ui';
 import { detectDeviceCapabilities, type DeviceCapabilities } from './arCapabilities';
+import {
+  HDR_LIGHTING_PRESETS,
+  HdrEnvironmentManager,
+  type HdrLightingPresetId,
+} from './hdrLightingPresets';
 import {
   buildProceduralModel,
   FINISH_PRESETS,
@@ -49,66 +58,16 @@ export interface ModelViewerProps {
   label?: string;
 }
 
-type AmbiancePreset = 'daylight' | 'gallery' | 'evening' | 'night';
+type CameraPreset = 'hero' | 'front' | 'side' | 'top';
 
-const AMBIANCE_CONFIG: Record<
-  AmbiancePreset,
-  {
-    labelEn: string;
-    labelAr: string;
-    keyColor: number;
-    keyIntensity: number;
-    hemiIntensity: number;
-    rimIntensity: number;
-    pendantIntensity: number;
-    pendantEmissive: number;
-    shadeColor: string;
-  }
+const CAMERA_PRESETS: Record<
+  CameraPreset,
+  { labelEn: string; labelAr: string; pos: [number, number, number]; target: [number, number, number] }
 > = {
-  daylight: {
-    labelEn: 'Daylight',
-    labelAr: 'نهاري',
-    keyColor: 0xffffff,
-    keyIntensity: 1.95,
-    hemiIntensity: 0.85,
-    rimIntensity: 0.8,
-    pendantIntensity: 0.55,
-    pendantEmissive: 0.65,
-    shadeColor: '#1E293B',
-  },
-  gallery: {
-    labelEn: 'Gallery',
-    labelAr: 'معرض',
-    keyColor: 0xffedd5,
-    keyIntensity: 1.55,
-    hemiIntensity: 0.62,
-    rimIntensity: 0.9,
-    pendantIntensity: 1.85,
-    pendantEmissive: 1.4,
-    shadeColor: '#334155',
-  },
-  evening: {
-    labelEn: 'Evening',
-    labelAr: 'مسائي',
-    keyColor: 0xfdba74,
-    keyIntensity: 0.95,
-    hemiIntensity: 0.42,
-    rimIntensity: 1.15,
-    pendantIntensity: 2.8,
-    pendantEmissive: 1.9,
-    shadeColor: '#0F172A',
-  },
-  night: {
-    labelEn: 'Studio Night',
-    labelAr: 'ليلي',
-    keyColor: 0x93c5fd,
-    keyIntensity: 0.55,
-    hemiIntensity: 0.28,
-    rimIntensity: 1.35,
-    pendantIntensity: 3.4,
-    pendantEmissive: 2.2,
-    shadeColor: '#090D16',
-  },
+  hero: { labelEn: '3/4', labelAr: 'منظور', pos: [3.4, 2.15, 3.8], target: [0, 1.05, 0] },
+  front: { labelEn: 'Front', labelAr: 'أمامي', pos: [0, 1.35, 4.35], target: [0, 1.05, 0] },
+  side: { labelEn: 'Side', labelAr: 'جانبي', pos: [4.35, 1.45, 0.2], target: [0, 1.05, 0] },
+  top: { labelEn: 'Top', labelAr: 'علوي', pos: [0.05, 5.2, 0.35], target: [0, 0.4, 0] },
 };
 
 const _targetVec = new THREE.Vector3();
@@ -129,8 +88,15 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
 
   const [activeModel, setActiveModel] = useState<ModelKind>(modelType);
   const [finish, setFinish] = useState<FinishId>('walnut');
-  const [ambiance, setAmbiance] = useState<AmbiancePreset>('gallery');
+  const [hdrPreset, setHdrPreset] = useState<HdrLightingPresetId>('studio');
+  const [hdrExposure, setHdrExposure] = useState<number>(HDR_LIGHTING_PRESETS.studio.defaultExposure);
+  const [hdrEnvIntensity, setHdrEnvIntensity] = useState<number>(HDR_LIGHTING_PRESETS.studio.defaultEnvIntensity);
+  const [hdrEnvRotation, setHdrEnvRotation] = useState<number>(0);
   const [explodeAmount, setExplodeAmount] = useState<number>(0);
+  const [cameraPreset, setCameraPreset] = useState<CameraPreset>('hero');
+  const [wireframeMode, setWireframeMode] = useState<boolean>(false);
+  const [autoRotate, setAutoRotate] = useState<boolean>(false);
+  const [selectedPart, setSelectedPart] = useState<string | null>(null);
 
   // Ceiling calibration & 3D room/ruler state
   const [showRoomStage, setShowRoomStage] = useState<boolean>(true);
@@ -154,8 +120,13 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
   const stateRef = useRef({
     activeModel,
     finish,
-    ambiance,
+    hdrPreset,
+    hdrExposure,
+    hdrEnvIntensity,
+    hdrEnvRotation,
     explodeAmount,
+    wireframeMode,
+    autoRotate,
     showRoomStage,
     showRuler,
     ceilingHeight,
@@ -165,8 +136,13 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
   stateRef.current = {
     activeModel,
     finish,
-    ambiance,
+    hdrPreset,
+    hdrExposure,
+    hdrEnvIntensity,
+    hdrEnvRotation,
     explodeAmount,
+    wireframeMode,
+    autoRotate,
     showRoomStage,
     showRuler,
     ceilingHeight,
@@ -176,7 +152,9 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
 
   const requestRenderRef = useRef<() => void>(() => {});
   const resetCameraRef = useRef<() => void>(() => {});
+  const setCameraPresetRef = useRef<(preset: CameraPreset) => void>(() => {});
   const captureSnapshotRef = useRef<() => void>(() => {});
+  const exportGlbRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     setActiveModel(modelType);
@@ -284,10 +262,10 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
     scene.background = new THREE.Color(bgHex);
     scene.fog = new THREE.Fog(bgHex, 10, 26);
 
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const envTex = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = envTex;
-    pmremGenerator.dispose();
+    const hdrManager = new HdrEnvironmentManager(renderer);
+    let appliedHdrPreset: HdrLightingPresetId | null = null;
+    scene.environment = hdrManager.getEnvironmentTexture(stateRef.current.hdrPreset);
+    appliedHdrPreset = stateRef.current.hdrPreset;
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(3.4, 2.15, 3.8);
@@ -300,12 +278,12 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
     controls.maxPolarAngle = Math.PI / 2 - 0.03;
     controls.target.set(0, 1.05, 0);
 
-    // 3-point studio + interior pendant room lighting
-    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 0.75);
+    // 3-point HDR directional/hemisphere rig + hardware-accelerated Studio Softboxes
+    const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.72);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.65);
-    keyLight.position.set(4.5, 6.5, 4.2);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.78);
+    keyLight.position.set(3.8, 5.8, 4.6);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 1;
@@ -318,12 +296,27 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
     keyLight.shadow.normalBias = 0.02;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.85);
-    rimLight.position.set(-4.0, 3.0, -4.5);
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 1.08);
+    rimLight.position.set(-4.2, 3.2, -4.5);
     scene.add(rimLight);
 
+    let keySoftbox: THREE.RectAreaLight | null = null;
+    let rimSoftbox: THREE.RectAreaLight | null = null;
+    if (!isSoftwareGl) {
+      RectAreaLightUniformsLib.init();
+      keySoftbox = new THREE.RectAreaLight(0xffffff, 2.8, 4.0, 2.6);
+      keySoftbox.position.set(-3.8, 3.2, 3.6);
+      keySoftbox.lookAt(0, 1.0, 0);
+      scene.add(keySoftbox);
+
+      rimSoftbox = new THREE.RectAreaLight(0xdbeafe, 2.2, 2.4, 3.6);
+      rimSoftbox.position.set(3.8, 2.6, -3.2);
+      rimSoftbox.lookAt(0, 1.0, 0);
+      scene.add(rimSoftbox);
+    }
+
     // Real room pendant PointLight synced to pendant diffuser position
-    const pendantPointLight = new THREE.PointLight(0xfbbf24, 1.85, 9, 1.6);
+    const pendantPointLight = new THREE.PointLight(0xfbbf24, 1.25, 10, 1.5);
     pendantPointLight.castShadow = false;
     scene.add(pendantPointLight);
 
@@ -367,7 +360,12 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
     const applyStudioState = () => {
       const {
         finish: fId,
-        ambiance: aId,
+        hdrPreset: hdrId,
+        hdrExposure: exposureVal,
+        hdrEnvIntensity: envInt,
+        hdrEnvRotation: envRotDeg,
+        wireframeMode: wf,
+        autoRotate: rot,
         resolvedTheme: th,
         showRoomStage: roomOn,
         showRuler: rulerOn,
@@ -379,17 +377,50 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
       built.primaryMaterial.color.set(preset.primaryColor);
       built.primaryMaterial.metalness = preset.metalness;
       built.primaryMaterial.roughness = preset.roughness;
+      built.primaryMaterial.wireframe = wf;
       built.accentMaterial.color.set(preset.accentColor);
+      built.accentMaterial.wireframe = wf;
       built.upholsteryMaterial.color.set(preset.upholsteryColor);
+      built.upholsteryMaterial.wireframe = wf;
 
-      const amb = AMBIANCE_CONFIG[aId];
-      keyLight.color.setHex(amb.keyColor);
-      keyLight.intensity = amb.keyIntensity;
-      hemiLight.intensity = amb.hemiIntensity;
-      rimLight.intensity = amb.rimIntensity;
-      pendantPointLight.intensity = roomOn ? amb.pendantIntensity : 0;
-      built.roomRig.bulbMaterial.emissiveIntensity = amb.pendantEmissive;
-      built.roomRig.shadeOuterMaterial.color.set(amb.shadeColor);
+      controls.autoRotate = !isSoftwareGl && rot;
+      controls.autoRotateSpeed = 1.6;
+
+      if (appliedHdrPreset !== hdrId) {
+        scene.environment = hdrManager.getEnvironmentTexture(hdrId);
+        appliedHdrPreset = hdrId;
+      }
+
+      const hdrCfg = HDR_LIGHTING_PRESETS[hdrId];
+      scene.environmentIntensity = envInt;
+      scene.environmentRotation.set(0, THREE.MathUtils.degToRad(envRotDeg), 0);
+      renderer.toneMappingExposure = exposureVal;
+
+      keyLight.color.setHex(hdrCfg.keyColor);
+      keyLight.intensity = hdrCfg.keyIntensity;
+      keyLight.position.set(...hdrCfg.keyPosition);
+
+      hemiLight.color.setHex(hdrCfg.hemiSkyColor);
+      hemiLight.groundColor.setHex(hdrCfg.hemiGroundColor);
+      hemiLight.intensity = hdrCfg.hemiIntensity;
+
+      rimLight.color.setHex(hdrCfg.rimColor);
+      rimLight.intensity = hdrCfg.rimIntensity;
+      rimLight.position.set(...hdrCfg.rimPosition);
+
+      if (keySoftbox) {
+        keySoftbox.color.setHex(hdrCfg.softboxKeyColor);
+        keySoftbox.intensity = hdrCfg.softboxKeyIntensity;
+      }
+      if (rimSoftbox) {
+        rimSoftbox.color.setHex(hdrCfg.softboxRimColor);
+        rimSoftbox.intensity = hdrCfg.softboxRimIntensity;
+      }
+
+      pendantPointLight.color.setHex(hdrCfg.pendantColor);
+      pendantPointLight.intensity = roomOn ? hdrCfg.pendantIntensity : 0;
+      built.roomRig.bulbMaterial.emissiveIntensity = hdrCfg.pendantEmissive;
+      built.roomRig.shadeOuterMaterial.color.set(hdrCfg.shadeColor);
 
       built.roomRig.group.visible = roomOn;
       built.roomRig.rulerGroup.visible = roomOn && rulerOn;
@@ -398,7 +429,7 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
       // Position interior pendant light right under the diffuser bulb
       pendantPointLight.position.set(0, built.roomRig.pendantAssembly.position.y - 0.3, 0);
 
-      const bg = aId === 'night' ? 0x090d16 : th === 'dark' ? 0x0f172a : 0xf1f5f9;
+      const bg = th === 'dark' ? hdrCfg.bgDarkHex : hdrCfg.bgLightHex;
       (scene.background as THREE.Color).setHex(bg);
       if (scene.fog instanceof THREE.Fog) scene.fog.color.setHex(bg);
     };
@@ -477,12 +508,17 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
     };
 
     requestRenderRef.current = requestRender;
-    resetCameraRef.current = () => {
+    setCameraPresetRef.current = (preset: CameraPreset) => {
+      const cfg = CAMERA_PRESETS[preset];
       cameraTransition = {
-        pos: new THREE.Vector3(3.4, 2.15, 3.8),
-        target: new THREE.Vector3(0, 1.05, 0),
+        pos: new THREE.Vector3(...cfg.pos),
+        target: new THREE.Vector3(...cfg.target),
       };
       requestRender();
+    };
+    resetCameraRef.current = () => {
+      setCameraPreset('hero');
+      setCameraPresetRef.current('hero');
     };
     captureSnapshotRef.current = () => {
       applyStudioState();
@@ -500,6 +536,60 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
         pushToast('error', locale === 'ar' ? 'تعذر التقاط الصورة' : 'Unable to capture WebGL snapshot');
       }
     };
+    exportGlbRef.current = () => {
+      const exporter = new GLTFExporter();
+      exporter.parse(
+        built.root,
+        (result) => {
+          if (result instanceof ArrayBuffer) {
+            const blob = new Blob([result], { type: 'model/gltf-binary' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `stepinside-${stateRef.current.activeModel}.glb`;
+            link.click();
+            URL.revokeObjectURL(url);
+            pushToast('success', locale === 'ar' ? 'تم تصدير ملف GLB ثلاثي الأبعاد' : 'Exported binary .GLB 3D asset');
+            trackEvent('glb_exported', { model: stateRef.current.activeModel });
+          }
+        },
+        () => {
+          pushToast('error', locale === 'ar' ? 'تعذر تصدير GLB' : 'Failed to export GLB asset');
+        },
+        { binary: true }
+      );
+    };
+
+    // Raycast click inspection on model sub-assemblies (distinguishes clicks from OrbitControls drags)
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    let downPos: { x: number; y: number } | null = null;
+    const onPointerDown = (e: PointerEvent) => {
+      downPos = { x: e.clientX, y: e.clientY };
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (!downPos) return;
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      downPos = null;
+      if (dist > 6) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(built.root.children, true);
+      if (hits.length > 0) {
+        const hitObj = hits[0].object;
+        const partLabel =
+          (hitObj.userData?.partLabel as string | undefined) ||
+          hitObj.name ||
+          (hits[0].object.type === 'Mesh' ? 'Mesh Component' : 'Part');
+        setSelectedPart(partLabel);
+      } else {
+        setSelectedPart(null);
+      }
+    };
+    renderer.domElement.addEventListener('pointerdown', onPointerDown);
+    renderer.domElement.addEventListener('pointerup', onPointerUp);
 
     let interactionTracked = false;
     const onControlStart = () => {
@@ -563,6 +653,8 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       resizeObserver.disconnect();
+      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+      renderer.domElement.removeEventListener('pointerup', onPointerUp);
       controls.removeEventListener('start', onControlStart);
       controls.removeEventListener('change', onControlChange);
       controls.dispose();
@@ -571,7 +663,7 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
       shadowPlane.geometry.dispose();
       (shadowPlane.material as THREE.Material).dispose();
       shadowTex.dispose();
-      envTex.dispose();
+      hdrManager.dispose();
       renderer.dispose();
     };
   }, [webglError, trackEvent]);
@@ -581,8 +673,13 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
   }, [
     activeModel,
     finish,
-    ambiance,
+    hdrPreset,
+    hdrExposure,
+    hdrEnvIntensity,
+    hdrEnvRotation,
     explodeAmount,
+    wireframeMode,
+    autoRotate,
     showRoomStage,
     showRuler,
     ceilingHeight,
@@ -590,9 +687,18 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
     resolvedTheme,
   ]);
 
+  const handleHdrPresetChange = (nextPreset: HdrLightingPresetId) => {
+    const cfg = HDR_LIGHTING_PRESETS[nextPreset];
+    setHdrPreset(nextPreset);
+    setHdrExposure(cfg.defaultExposure);
+    setHdrEnvIntensity(cfg.defaultEnvIntensity);
+    trackEvent('hdr_lighting_changed', { preset: nextPreset, kelvin: cfg.kelvinLabel });
+  };
+
   const handleModelSwitch = (kind: ModelKind) => {
     setActiveModel(kind);
     setExplodeAmount(0);
+    setSelectedPart(null);
     onModelChange?.(kind);
     trackEvent('demo_started', { model: kind });
   };
@@ -636,6 +742,20 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
         <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
           {ceilingHeight.toFixed(1)}m
         </span>
+        <span className="text-slate-400" aria-hidden="true">·</span>
+        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-600 dark:text-amber-400 tabular-nums">
+          <Sun className="w-3 h-3" />
+          <span>
+            {locale === 'ar' ? HDR_LIGHTING_PRESETS[hdrPreset].labelAr : HDR_LIGHTING_PRESETS[hdrPreset].labelEn}{' '}
+            {HDR_LIGHTING_PRESETS[hdrPreset].kelvinLabel}
+          </span>
+        </span>
+        {selectedPart && (
+          <>
+            <span className="text-slate-400" aria-hidden="true">·</span>
+            <span className="text-[11px] text-blue-600 dark:text-blue-400 font-semibold">{selectedPart}</span>
+          </>
+        )}
       </div>
 
       {/* Top-Right Quick Actions */}
@@ -660,6 +780,35 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
             <span>{t.viewer.launchAr}</span>
           </PrimaryButton>
         )}
+
+        <Tooltip label={locale === 'ar' ? 'معاينة الشبكة الهندسية' : 'Wireframe Topology'}>
+          <IconButton
+            onClick={() => setWireframeMode((w) => !w)}
+            aria-label={locale === 'ar' ? 'معاينة الشبكة الهندسية' : 'Wireframe Topology'}
+            className={wireframeMode ? '!bg-blue-600 !text-white !border-blue-600' : ''}
+          >
+            <Grid3x3 className="w-3.5 h-3.5" />
+          </IconButton>
+        </Tooltip>
+
+        <Tooltip label={locale === 'ar' ? 'تدوير تلقائي' : 'Turntable Rotate'}>
+          <IconButton
+            onClick={() => setAutoRotate((r) => !r)}
+            aria-label={locale === 'ar' ? 'تدوير تلقائي' : 'Turntable Rotate'}
+            className={autoRotate ? '!bg-blue-600 !text-white !border-blue-600' : ''}
+          >
+            <RotateCw className="w-3.5 h-3.5" />
+          </IconButton>
+        </Tooltip>
+
+        <Tooltip label={locale === 'ar' ? 'تصدير ملف .GLB' : 'Export .GLB Asset'}>
+          <IconButton
+            onClick={() => exportGlbRef.current()}
+            aria-label={locale === 'ar' ? 'تصدير ملف .GLB' : 'Export .GLB Asset'}
+          >
+            <FileBox className="w-3.5 h-3.5" />
+          </IconButton>
+        </Tooltip>
 
         <Tooltip label={locale === 'ar' ? 'التقاط صورة PNG' : 'Capture PNG Snapshot'}>
           <IconButton
@@ -765,7 +914,7 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
               </div>
             </div>
 
-            {/* Row 2: Ceiling Calibration, Cord Drop & Room Ambiance Presets */}
+            {/* Row 2: Ceiling Calibration, Cord Drop & Camera Presets */}
             <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3 text-xs">
                 <Switch
@@ -802,18 +951,78 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
                 />
               </div>
 
-              {/* Room Ambiance Presets */}
               <SegmentedControl
                 size="xs"
-                value={ambiance}
-                onChange={setAmbiance}
-                leadingIcon={<Sun className="w-3.5 h-3.5 text-amber-500" />}
-                ariaLabel={t.viewer.lighting}
-                options={(Object.keys(AMBIANCE_CONFIG) as AmbiancePreset[]).map((aId) => ({
-                  value: aId,
-                  label: locale === 'ar' ? AMBIANCE_CONFIG[aId].labelAr : AMBIANCE_CONFIG[aId].labelEn,
+                value={cameraPreset}
+                onChange={(preset) => {
+                  setCameraPreset(preset);
+                  setCameraPresetRef.current(preset);
+                }}
+                ariaLabel="Camera Angle Preset"
+                options={(Object.keys(CAMERA_PRESETS) as CameraPreset[]).map((cId) => ({
+                  value: cId,
+                  label: locale === 'ar' ? CAMERA_PRESETS[cId].labelAr : CAMERA_PRESETS[cId].labelEn,
                 }))}
               />
+            </div>
+
+            {/* Row 3: Advanced HDR Room Lighting Modes, Exposure, Reflection & Rotation */}
+            <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              <SegmentedControl
+                size="xs"
+                value={hdrPreset}
+                onChange={handleHdrPresetChange}
+                leadingIcon={<Sun className="w-3.5 h-3.5 text-amber-500" />}
+                ariaLabel={locale === 'ar' ? 'إضاءة HDR للغرفة' : 'HDR Room Lighting Mode'}
+                options={(Object.keys(HDR_LIGHTING_PRESETS) as HdrLightingPresetId[]).map((hId) => ({
+                  value: hId,
+                  label:
+                    locale === 'ar'
+                      ? HDR_LIGHTING_PRESETS[hId].labelAr
+                      : HDR_LIGHTING_PRESETS[hId].labelEn,
+                }))}
+              />
+
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <RangeSlider
+                  id="hdr-exposure-range"
+                  layout="inline"
+                  label={locale === 'ar' ? 'التعريض' : 'Exposure'}
+                  value={hdrExposure}
+                  min={0.7}
+                  max={1.5}
+                  step={0.02}
+                  formatValue={(v) => `${v.toFixed(2)}`}
+                  sliderWidthClass="w-14 sm:w-16"
+                  onChange={setHdrExposure}
+                />
+
+                <RangeSlider
+                  id="hdr-reflection-range"
+                  layout="inline"
+                  label={locale === 'ar' ? 'انعكاس HDR' : 'HDR Reflect'}
+                  value={hdrEnvIntensity}
+                  min={0.4}
+                  max={1.8}
+                  step={0.05}
+                  formatValue={(v) => `${v.toFixed(2)}x`}
+                  sliderWidthClass="w-14 sm:w-16"
+                  onChange={setHdrEnvIntensity}
+                />
+
+                <RangeSlider
+                  id="hdr-angle-range"
+                  layout="inline"
+                  label={locale === 'ar' ? 'زاوية HDR' : 'HDR Angle'}
+                  value={hdrEnvRotation}
+                  min={0}
+                  max={360}
+                  step={10}
+                  formatValue={(v) => `${v}°`}
+                  sliderWidthClass="w-14 sm:w-16"
+                  onChange={setHdrEnvRotation}
+                />
+              </div>
             </div>
           </div>
         )}

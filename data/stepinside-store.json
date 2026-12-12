@@ -815,6 +815,151 @@
   ],
   "analyticsEvents": [
     {
+      "id": "evt-1797073272676-8bjr",
+      "eventName": "hdr_lighting_changed",
+      "route": "/studio",
+      "locale": "en",
+      "deviceType": "desktop",
+      "metadata": {
+        "preset": "evening",
+        "kelvin": "2800K"
+      },
+      "createdAt": "2026-12-12T11:01:12.676Z"
+    },
+    {
+      "id": "evt-1797073272199-x7k5",
+      "eventName": "hdr_lighting_changed",
+      "route": "/studio",
+      "locale": "en",
+      "deviceType": "desktop",
+      "metadata": {
+        "preset": "daylight",
+        "kelvin": "5800K"
+      },
+      "createdAt": "2026-12-12T11:01:12.199Z"
+    },
+    {
+      "id": "evt-1797073270932-gscy",
+      "eventName": "model_loaded",
+      "route": "/studio",
+      "locale": "en",
+      "deviceType": "desktop",
+      "metadata": {
+        "model": "armchair"
+      },
+      "createdAt": "2026-12-12T11:01:10.932Z"
+    },
+    {
+      "id": "evt-1797073140460-uxmj",
+      "eventName": "model_interaction",
+      "route": "/solutions/floor-plan-visualization",
+      "locale": "en",
+      "deviceType": "desktop",
+      "metadata": {
+        "model": "floorplan"
+      },
+      "createdAt": "2026-12-12T10:59:00.460Z"
+    },
+    {
+      "id": "evt-1797073137130-aqtw",
+      "eventName": "model_loaded",
+      "route": "/solutions/floor-plan-visualization",
+      "locale": "en",
+      "deviceType": "desktop",
+      "metadata": {
+        "model": "floorplan"
+      },
+      "createdAt": "2026-12-12T10:58:57.130Z"
+    },
+    {
+      "id": "evt-1797073020409-02oh",
+      "eventName": "model_loaded",
+      "route": "/studio",
+      "locale": "en",
+      "deviceType": "desktop",
+      "metadata": {
+        "model": "armchair"
+      },
+      "createdAt": "2026-12-12T10:57:00.409Z"
+    },
+    {
+      "id": "evt-1797072959864-nr0a",
+      "eventName": "model_loaded",
+      "route": "/catalog",
+      "locale": "en",
+      "deviceType": "desktop",
+      "metadata": {
+        "model": "armchair"
+      },
+      "createdAt": "2026-12-12T10:55:59.864Z"
+    },
+    {
+      "id": "evt-1797072936271-0vqj",
+      "eventName": "model_loaded",
+      "route": "/catalog",
+      "locale": "en",
+      "deviceType": "desktop",
+      "metadata": {
+        "model": "armchair"
+      },
+      "createdAt": "2026-12-12T10:55:36.271Z"
+    },
+    {
+      "id": "evt-1797072891646-ly8u",
+      "eventName": "model_loaded",
+      "route": "/catalog",
+      "locale": "en",
+      "deviceType": "desktop",
+      "metadata": {
+        "model": "armchair"
+      },
+      "createdAt": "2026-12-12T10:54:51.646Z"
+    },
+    {
+      "id": "evt-1797072815083-t4sx",
+      "eventName": "model_loaded",
+      "route": "/catalog",
+      "locale": "en",
+      "deviceType": "desktop",
+      "metadata": {
+        "model": "armchair"
+      },
+      "createdAt": "2026-12-12T10:53:35.083Z"
+    },
+    {
+      "id": "evt-1797072763447-mj1q",
+      "eventName": "model_loaded",
+      "route": "/studio",
+      "locale": "en",
+      "deviceType": "desktop",
+      "metadata": {
+        "model": "armchair"
+      },
+      "createdAt": "2026-12-12T10:52:43.447Z"
+    },
+    {
+      "id": "evt-1797072761909-13q6",
+      "eventName": "model_interaction",
+      "route": "/",
+      "locale": "en",
+      "deviceType": "desktop",
+      "metadata": {
+        "model": "armchair"
+      },
+      "createdAt": "2026-12-12T10:52:41.909Z"
+    },
+    {
+      "id": "evt-1797072688130-5m09",
+      "eventName": "model_loaded",
+      "route": "/studio",
+      "locale": "en",
+      "deviceType": "desktop",
+      "metadata": {
+        "model": "armchair"
+      },
+      "createdAt": "2026-12-12T10:51:28.130Z"
+    },
+    {
       "id": "evt-1797072149873-zo81",
       "eventName": "model_loaded",
       "route": "/studio",

@@ -97,8 +97,13 @@ function registerExplodable(
   mesh: THREE.Object3D,
   ox: number,
   oy: number,
-  oz: number
+  oz: number,
+  partLabel?: string
 ) {
+  if (partLabel) {
+    mesh.name = partLabel;
+    mesh.userData.partLabel = partLabel;
+  }
   explodables.push({
     mesh,
     basePos: mesh.position.clone(),
@@ -439,20 +444,20 @@ export function buildProceduralModel(
       leg.castShadow = true;
       leg.receiveShadow = true;
       root.add(leg);
-      registerExplodable(explodables, leg, idx % 2 === 0 ? -0.18 : 0.18, -0.25, z > 0 ? 0.15 : -0.15);
+      registerExplodable(explodables, leg, idx % 2 === 0 ? -0.18 : 0.18, -0.25, z > 0 ? 0.15 : -0.15, 'Tapered Leg');
 
       const foot = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.036, 0.036, 0.06, 16)), accentMaterial);
       foot.position.set(x, 0.03, z);
       foot.castShadow = true;
       root.add(foot);
-      registerExplodable(explodables, foot, idx % 2 === 0 ? -0.18 : 0.18, -0.35, z > 0 ? 0.15 : -0.15);
+      registerExplodable(explodables, foot, idx % 2 === 0 ? -0.18 : 0.18, -0.35, z > 0 ? 0.15 : -0.15, 'Brass Ferrule');
     });
 
     const frame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.22, 0.08, 0.96)), primaryMaterial);
     frame.position.set(0, 0.58, 0);
     frame.castShadow = true;
     root.add(frame);
-    registerExplodable(explodables, frame, 0, -0.08, 0);
+    registerExplodable(explodables, frame, 0, -0.08, 0, 'Timber Chassis');
 
     const seatShape = new THREE.Shape();
     seatShape.moveTo(-0.56, -0.42);
@@ -475,21 +480,21 @@ export function buildProceduralModel(
     seat.castShadow = true;
     seat.receiveShadow = true;
     root.add(seat);
-    registerExplodable(explodables, seat, 0, 0.35, 0.12);
+    registerExplodable(explodables, seat, 0, 0.35, 0.12, 'Boucle Seat Cushion');
 
     const backrest = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.12, 0.72, 0.2)), upholsteryMaterial);
     backrest.position.set(0, 1.18, -0.38);
     backrest.rotation.x = -0.22;
     backrest.castShadow = true;
     root.add(backrest);
-    registerExplodable(explodables, backrest, 0, 0.45, -0.42);
+    registerExplodable(explodables, backrest, 0, 0.45, -0.42, 'Backrest Shell');
 
     const pillow = new THREE.Mesh(trackGeo(new THREE.CapsuleGeometry(0.11, 0.54, 8, 16)), accentMaterial);
     pillow.rotation.z = Math.PI / 2;
     pillow.position.set(0, 1.02, -0.18);
     pillow.castShadow = true;
     root.add(pillow);
-    registerExplodable(explodables, pillow, 0, 0.52, 0.22);
+    registerExplodable(explodables, pillow, 0, 0.52, 0.22, 'Lumbar Bolster');
 
     [-0.62, 0.62].forEach((sideX) => {
       const curve = new THREE.CatmullRomCurve3([
@@ -501,14 +506,14 @@ export function buildProceduralModel(
       const arm = new THREE.Mesh(trackGeo(new THREE.TubeGeometry(curve, 24, 0.048, 12, false)), primaryMaterial);
       arm.castShadow = true;
       root.add(arm);
-      registerExplodable(explodables, arm, sideX * 0.55, 0.2, 0);
+      registerExplodable(explodables, arm, sideX * 0.55, 0.2, 0, 'Sculpted Armrest');
     });
   } else if (kind === 'villa') {
     const plinth = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(3.8, 0.18, 2.8)), stoneMaterial);
     plinth.position.set(0, 0.09, 0);
     plinth.receiveShadow = true;
     root.add(plinth);
-    registerExplodable(explodables, plinth, 0, -0.2, 0);
+    registerExplodable(explodables, plinth, 0, -0.2, 0, 'Travertine Plinth');
 
     const poolMat = new THREE.MeshPhysicalMaterial({
       color: '#0EA5E9',
@@ -522,36 +527,36 @@ export function buildProceduralModel(
     const pool = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.45, 0.08, 1.8)), poolMat);
     pool.position.set(-0.92, 0.19, 0.28);
     root.add(pool);
-    registerExplodable(explodables, pool, -0.35, 0.15, 0.2);
+    registerExplodable(explodables, pool, -0.35, 0.15, 0.2, 'Infinity Plunge Pool');
 
     const lowerWing = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.85, 0.78, 2.1)), stoneMaterial);
     lowerWing.position.set(0.72, 0.57, -0.12);
     lowerWing.castShadow = true;
     lowerWing.receiveShadow = true;
     root.add(lowerWing);
-    registerExplodable(explodables, lowerWing, 0.3, 0.18, 0);
+    registerExplodable(explodables, lowerWing, 0.3, 0.18, 0, 'Ground Living Wing');
 
     const glazing = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.06, 0.68, 1.72)), glassMaterial);
     glazing.position.set(-0.22, 0.56, -0.1);
     root.add(glazing);
-    registerExplodable(explodables, glazing, -0.25, 0.22, 0);
+    registerExplodable(explodables, glazing, -0.25, 0.22, 0, 'Curtain Glazing');
 
     const upperWing = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.15, 0.68, 1.45)), upholsteryMaterial);
     upperWing.position.set(0.42, 1.32, -0.28);
     upperWing.castShadow = true;
     root.add(upperWing);
-    registerExplodable(explodables, upperWing, 0.2, 0.55, -0.15);
+    registerExplodable(explodables, upperWing, 0.2, 0.55, -0.15, 'Upper Suite Volume');
 
     const roofTrim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.26, 0.08, 1.56)), accentMaterial);
     roofTrim.position.set(0.42, 1.69, -0.28);
     root.add(roofTrim);
-    registerExplodable(explodables, roofTrim, 0.2, 0.82, -0.15);
+    registerExplodable(explodables, roofTrim, 0.2, 0.82, -0.15, 'Roof Fascia Trim');
 
     const pergolaTop = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.15, 0.06, 1.05)), primaryMaterial);
     pergolaTop.position.set(-1.05, 0.92, -0.78);
     pergolaTop.castShadow = true;
     root.add(pergolaTop);
-    registerExplodable(explodables, pergolaTop, -0.4, 0.45, -0.25);
+    registerExplodable(explodables, pergolaTop, -0.4, 0.45, -0.25, 'Timber Pergola Canopy');
 
     [
       [-1.56, 0.54, -1.24],
@@ -562,11 +567,13 @@ export function buildProceduralModel(
       post.position.set(px, py, pz);
       post.castShadow = true;
       root.add(post);
-      registerExplodable(explodables, post, -0.4, 0.15, -0.25);
+      registerExplodable(explodables, post, -0.4, 0.15, -0.25, 'Pergola Column');
     });
   } else if (kind === 'floorplan') {
     const floorBase = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(3.4, 0.08, 2.5)), stoneMaterial);
     floorBase.position.set(0, 0.04, 0);
+    floorBase.name = 'Floor Slab';
+    floorBase.userData.partLabel = 'Floor Slab';
     floorBase.receiveShadow = true;
     root.add(floorBase);
 
@@ -587,11 +594,13 @@ export function buildProceduralModel(
     wallSpecs.forEach(([wx, wz, ww, wd, hScale]) => {
       const wall = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(ww, 0.85 * hScale, wd)), upholsteryMaterial);
       wall.position.set(wx, (0.85 * hScale) / 2, wz);
+      wall.name = 'Extruded Partition Wall';
+      wall.userData.partLabel = 'Extruded Partition Wall';
       wall.castShadow = true;
       wall.receiveShadow = true;
       wallGroup!.add(wall);
     });
-    registerExplodable(explodables, wallGroup, 0, 0.45, 0);
+    registerExplodable(explodables, wallGroup, 0, 0.45, 0, 'Architectural Wall Shell');
 
     stagingGroup = new THREE.Group();
     stagingGroup.position.set(0, 0.08, 0);
@@ -599,42 +608,47 @@ export function buildProceduralModel(
 
     const sofa = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.95, 0.28, 0.44)), primaryMaterial);
     sofa.position.set(-0.92, 0.14, -0.68);
+    sofa.userData.partLabel = 'Lounge Sofa';
     sofa.castShadow = true;
     stagingGroup.add(sofa);
 
     const coffee = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.52, 0.14, 0.34)), accentMaterial);
     coffee.position.set(-0.92, 0.07, -0.18);
+    coffee.userData.partLabel = 'Coffee Table';
     coffee.castShadow = true;
     stagingGroup.add(coffee);
 
     const dining = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.32, 0.32, 0.26, 20)), primaryMaterial);
     dining.position.set(-0.95, 0.13, 0.78);
+    dining.userData.partLabel = 'Dining Table';
     dining.castShadow = true;
     stagingGroup.add(dining);
 
     const bed = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.86, 0.22, 1.02)), accentMaterial);
     bed.position.set(0.75, 0.11, -0.58);
+    bed.userData.partLabel = 'Primary Bed';
     bed.castShadow = true;
     stagingGroup.add(bed);
 
     const bed2 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.74, 0.2, 0.92)), primaryMaterial);
     bed2.position.set(0.75, 0.1, 0.65);
+    bed2.userData.partLabel = 'Guest Bed';
     bed2.castShadow = true;
     stagingGroup.add(bed2);
 
-    registerExplodable(explodables, stagingGroup, 0, 0.18, 0);
+    registerExplodable(explodables, stagingGroup, 0, 0.18, 0, 'Staged Furniture');
   } else {
     const base = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(1.15, 1.25, 0.16, 36)), stoneMaterial);
     base.position.set(0, 0.08, 0);
     base.receiveShadow = true;
     root.add(base);
-    registerExplodable(explodables, base, 0, -0.22, 0);
+    registerExplodable(explodables, base, 0, -0.22, 0, 'Travertine Base');
 
     const plinth = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.48, 0.54, 0.72, 24)), primaryMaterial);
     plinth.position.set(0, 0.52, 0);
     plinth.castShadow = true;
     root.add(plinth);
-    registerExplodable(explodables, plinth, 0, 0.08, 0);
+    registerExplodable(explodables, plinth, 0, 0.08, 0, 'Display Pedestal');
 
     const ring = new THREE.Mesh(
       trackGeo(new THREE.TorusGeometry(0.95, 0.045, 16, 48, Math.PI * 1.25)),
@@ -644,18 +658,18 @@ export function buildProceduralModel(
     ring.rotation.z = -Math.PI * 0.125;
     ring.castShadow = true;
     root.add(ring);
-    registerExplodable(explodables, ring, 0, 0.55, -0.25);
+    registerExplodable(explodables, ring, 0, 0.55, -0.25, 'Brass Halo Arch');
 
     const productSphere = new THREE.Mesh(trackGeo(new THREE.IcosahedronGeometry(0.26, 2)), accentMaterial);
     productSphere.position.set(0, 1.15, 0);
     productSphere.castShadow = true;
     root.add(productSphere);
-    registerExplodable(explodables, productSphere, 0, 0.72, 0);
+    registerExplodable(explodables, productSphere, 0, 0.72, 0, 'Faceted Core Specimen');
 
     const vitrine = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.46, 0.46, 0.68, 28)), glassMaterial);
     vitrine.position.set(0, 1.22, 0);
     root.add(vitrine);
-    registerExplodable(explodables, vitrine, 0, 0.95, 0.12);
+    registerExplodable(explodables, vitrine, 0, 0.95, 0.12, 'Protective Glass Dome');
   }
 
   const roomRig = buildRoomAndPendantRig(trackGeo, disposables, maxAnisotropy, accentMaterial);

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Globe, Menu, Monitor, Moon, Search, Sun, X } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import type { RouteView } from '../../types/platform';
+import { MOTION_EASE, MOTION_SPRING } from '../motion';
 import { IconButton, PrimaryButton, SecondaryButton, SegmentedControl } from '../ui';
 
 export const SiteHeader: React.FC = () => {
@@ -31,9 +33,16 @@ export const SiteHeader: React.FC = () => {
             e.preventDefault();
             handleNav('home');
           }}
-          className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 group"
         >
-          <svg className="w-7 h-7 shrink-0" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <motion.svg
+            whileHover={{ rotate: 6, scale: 1.04 }}
+            transition={MOTION_SPRING}
+            className="w-7 h-7 shrink-0"
+            viewBox="0 0 40 40"
+            fill="none"
+            aria-hidden="true"
+          >
             <rect width="40" height="40" rx="10" className="fill-slate-900 dark:fill-slate-800" />
             <path
               d="M11 14.5L20 9.5L29 14.5V25.5L20 30.5L11 25.5V14.5Z"
@@ -48,11 +57,11 @@ export const SiteHeader: React.FC = () => {
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-          </svg>
+          </motion.svg>
           <span>{t.brand}</span>
         </a>
 
-        {/* Zone 2: 5 concise single-line nav links */}
+        {/* Zone 2: 5 concise single-line nav links with spring layoutId underline */}
         <nav className="hidden md:flex items-center gap-6" aria-label="Main navigation">
           {navLinks.map((item) => {
             const isActive = route === item.view;
@@ -64,13 +73,20 @@ export const SiteHeader: React.FC = () => {
                   e.preventDefault();
                   handleNav(item.view);
                 }}
-                className={`text-sm font-medium transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                className={`relative text-sm font-medium transition-colors whitespace-nowrap shrink-0 py-1.5 ${
                   isActive
-                    ? 'border-blue-600 text-slate-900 dark:text-white'
-                    : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    ? 'text-slate-900 dark:text-white'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId="header-nav-indicator"
+                    transition={MOTION_SPRING}
+                    className="absolute inset-x-0 -bottom-[1px] h-0.5 rounded-full bg-blue-600 dark:bg-blue-400"
+                  />
+                )}
               </a>
             );
           })}
@@ -95,77 +111,85 @@ export const SiteHeader: React.FC = () => {
       </div>
 
       {/* Mobile Navigation Drawer */}
-      {mobileOpen && (
-        <div className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B0F17] px-4 py-4 space-y-4">
-          <div className="flex flex-col gap-1">
-            {[
-              { view: 'home' as RouteView, label: t.nav.home },
-              { view: 'solutions' as RouteView, label: t.nav.solutions },
-              { view: 'studio' as RouteView, label: t.nav.studio },
-              { view: 'catalog' as RouteView, label: t.nav.catalog },
-              { view: 'pricing' as RouteView, label: t.nav.pricing },
-              { view: 'integrations' as RouteView, label: t.nav.integrations },
-              { view: 'industries' as RouteView, label: t.nav.industries },
-              { view: 'case-studies' as RouteView, label: t.nav.caseStudies },
-              { view: 'about' as RouteView, label: t.nav.about },
-              { view: 'contact' as RouteView, label: t.nav.contact },
-              { view: 'legal' as RouteView, label: t.nav.legal },
-              { view: 'admin' as RouteView, label: t.nav.admin },
-            ].map((item) => (
-              <button
-                key={item.view}
+      <AnimatePresence initial={false}>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: MOTION_EASE }}
+            className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B0F17] px-4 py-4 space-y-4 overflow-hidden"
+          >
+            <div className="flex flex-col gap-1">
+              {[
+                { view: 'home' as RouteView, label: t.nav.home },
+                { view: 'solutions' as RouteView, label: t.nav.solutions },
+                { view: 'studio' as RouteView, label: t.nav.studio },
+                { view: 'catalog' as RouteView, label: t.nav.catalog },
+                { view: 'pricing' as RouteView, label: t.nav.pricing },
+                { view: 'integrations' as RouteView, label: t.nav.integrations },
+                { view: 'industries' as RouteView, label: t.nav.industries },
+                { view: 'case-studies' as RouteView, label: t.nav.caseStudies },
+                { view: 'about' as RouteView, label: t.nav.about },
+                { view: 'contact' as RouteView, label: t.nav.contact },
+                { view: 'legal' as RouteView, label: t.nav.legal },
+                { view: 'admin' as RouteView, label: t.nav.admin },
+              ].map((item) => (
+                <button
+                  key={item.view}
+                  type="button"
+                  onClick={() => handleNav(item.view)}
+                  className={`w-full text-start px-3 py-2.5 rounded-lg text-sm font-medium cursor-pointer transition-colors ${
+                    route === item.view
+                      ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              <SegmentedControl
+                size="xs"
+                value={locale}
+                onChange={setLocale}
+                leadingIcon={<Globe className="w-3 h-3" />}
+                ariaLabel="Language"
+                options={[
+                  { value: 'en', label: 'EN' },
+                  { value: 'ar', label: 'عربي' },
+                ]}
+              />
+
+              <SegmentedControl
+                size="xs"
+                value={theme}
+                onChange={setTheme}
+                ariaLabel="Theme"
+                options={[
+                  { value: 'light', icon: <Sun className="w-3.5 h-3.5" />, ariaLabel: t.global.themeLight },
+                  { value: 'dark', icon: <Moon className="w-3.5 h-3.5" />, ariaLabel: t.global.themeDark },
+                  { value: 'system', icon: <Monitor className="w-3.5 h-3.5" />, ariaLabel: t.global.themeSystem },
+                ]}
+              />
+
+              <SecondaryButton
                 type="button"
-                onClick={() => handleNav(item.view)}
-                className={`w-full text-start px-3 py-2.5 rounded-lg text-sm font-medium cursor-pointer ${
-                  route === item.view
-                    ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400'
-                    : 'text-slate-700 dark:text-slate-300'
-                }`}
+                size="sm"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setSearchOpen(true);
+                }}
               >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-            <SegmentedControl
-              size="xs"
-              value={locale}
-              onChange={setLocale}
-              leadingIcon={<Globe className="w-3 h-3" />}
-              ariaLabel="Language"
-              options={[
-                { value: 'en', label: 'EN' },
-                { value: 'ar', label: 'عربي' },
-              ]}
-            />
-
-            <SegmentedControl
-              size="xs"
-              value={theme}
-              onChange={setTheme}
-              ariaLabel="Theme"
-              options={[
-                { value: 'light', icon: <Sun className="w-3.5 h-3.5" />, ariaLabel: t.global.themeLight },
-                { value: 'dark', icon: <Moon className="w-3.5 h-3.5" />, ariaLabel: t.global.themeDark },
-                { value: 'system', icon: <Monitor className="w-3.5 h-3.5" />, ariaLabel: t.global.themeSystem },
-              ]}
-            />
-
-            <SecondaryButton
-              type="button"
-              size="sm"
-              onClick={() => {
-                setMobileOpen(false);
-                setSearchOpen(true);
-              }}
-            >
-              <Search className="w-3.5 h-3.5" />
-              <span>{t.global.searchTrigger}</span>
-            </SecondaryButton>
-          </div>
-        </div>
-      )}
+                <Search className="w-3.5 h-3.5" />
+                <span>{t.global.searchTrigger}</span>
+              </SecondaryButton>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 };

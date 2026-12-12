@@ -1,6 +1,15 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Calculator, Check } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
+import {
+  MOTION_EASE,
+  MagneticButton,
+  RevealOnScroll,
+  SpotlightCard,
+  StaggerGroup,
+  StaggerItem,
+} from '../components/motion';
 import {
   Breadcrumb,
   Card,
@@ -208,70 +217,83 @@ export const PricingPage: React.FC = () => {
       </div>
 
       {/* Pricing Tiers */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <StaggerGroup immediate staggerDelay={0.06} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {plans.map((plan) => (
-          <Card
-            key={plan.id}
-            className={`flex flex-col justify-between gap-6 ${
-              plan.featured ? 'border-blue-600 dark:border-blue-500 ring-1 ring-blue-600/20' : ''
-            }`}
-          >
-            <div className="space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{plan.audience}</span>
-                {plan.featured && <StatusLabel label={locale === 'ar' ? 'الأكثر طلباً' : 'Popular'} tone="info" />}
-              </div>
-
-              <div>
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white">{plan.name}</h2>
-                <div className="mt-2 flex items-baseline gap-1.5">
-                  <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white">
-                    {formatAmount(billing === 'monthly' ? plan.usdMonthly : plan.usdProject)}
-                  </span>
-                  <span className="text-xs text-slate-500">
-                    {billing === 'monthly'
-                      ? locale === 'ar'
-                        ? '/ شهر'
-                        : '/ month'
-                      : locale === 'ar'
-                        ? 'تقدير تأسيس'
-                        : 'base scope'}
-                  </span>
-                </div>
-              </div>
-
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{plan.summary}</p>
-
-              <ul className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
-                {plan.bullets.map((b, i) => (
-                  <li key={i} className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <PrimaryButton
-              type="button"
-              onClick={() =>
-                navigate('contact', null, {
-                  inquiryService: '3D Product Viewer',
-                  inquiryNotes: `Interested in ${plan.name} (${billing} · ${formatAmount(
-                    billing === 'monthly' ? plan.usdMonthly : plan.usdProject
-                  )})`,
-                })
-              }
+          <StaggerItem key={plan.id}>
+            <SpotlightCard
+              className={`h-full p-6 ${
+                plan.featured ? 'border-blue-600 dark:border-blue-500 ring-1 ring-blue-600/20' : ''
+              }`}
             >
-              <span>{locale === 'ar' ? 'اطلب هذه الباقة' : 'Select Plan & Request Quote'}</span>
-              <ArrowRight className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
-            </PrimaryButton>
-          </Card>
+              <div className="h-full flex flex-col justify-between gap-6">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{plan.audience}</span>
+                    {plan.featured && <StatusLabel label={locale === 'ar' ? 'الأكثر طلباً' : 'Popular'} tone="info" />}
+                  </div>
+
+                  <div>
+                    <h2 className="text-xl font-bold text-slate-900 dark:text-white">{plan.name}</h2>
+                    <div className="mt-2 flex items-baseline gap-1.5 overflow-hidden">
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.span
+                          key={`${billing}-${currency}-${plan.id}`}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -8 }}
+                          transition={{ duration: 0.16, ease: MOTION_EASE }}
+                          className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white"
+                        >
+                          {formatAmount(billing === 'monthly' ? plan.usdMonthly : plan.usdProject)}
+                        </motion.span>
+                      </AnimatePresence>
+                      <span className="text-xs text-slate-500">
+                        {billing === 'monthly'
+                          ? locale === 'ar'
+                            ? '/ شهر'
+                            : '/ month'
+                          : locale === 'ar'
+                            ? 'تقدير تأسيس'
+                            : 'base scope'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{plan.summary}</p>
+
+                  <ul className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
+                    {plan.bullets.map((b, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <PrimaryButton
+                  type="button"
+                  onClick={() =>
+                    navigate('contact', null, {
+                      inquiryService: '3D Product Viewer',
+                      inquiryNotes: `Interested in ${plan.name} (${billing} · ${formatAmount(
+                        billing === 'monthly' ? plan.usdMonthly : plan.usdProject
+                      )})`,
+                    })
+                  }
+                >
+                  <span>{locale === 'ar' ? 'اطلب هذه الباقة' : 'Select Plan & Request Quote'}</span>
+                  <ArrowRight className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
+                </PrimaryButton>
+              </div>
+            </SpotlightCard>
+          </StaggerItem>
         ))}
-      </div>
+      </StaggerGroup>
 
       {/* Interactive Scope Estimator */}
-      <Card padding="lg" className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <RevealOnScroll>
+        <Card padding="lg" className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 space-y-5">
           <div className="flex items-center gap-2.5">
             <Calculator className="w-5 h-5 text-blue-600" />
@@ -368,19 +390,22 @@ export const PricingPage: React.FC = () => {
           </p>
 
           <div className="flex flex-wrap gap-2">
-            <PrimaryButton type="button" onClick={handleSendEstimate} className="w-full">
-              <span>{locale === 'ar' ? 'تحويل التقدير لطلب عرض سعر' : 'Send Estimate to Quote Pipeline'}</span>
-              <ArrowRight className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
-            </PrimaryButton>
+            <MagneticButton className="w-full" strength={0.12}>
+              <PrimaryButton type="button" onClick={handleSendEstimate} className="w-full">
+                <span>{locale === 'ar' ? 'تحويل التقدير لطلب عرض سعر' : 'Send Estimate to Quote Pipeline'}</span>
+                <ArrowRight className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
+              </PrimaryButton>
+            </MagneticButton>
             <SecondaryButton type="button" onClick={() => navigate('integrations')} className="w-full">
               {locale === 'ar' ? 'استعراض التكاملات التقنية' : 'Inspect Embed SDK & Integrations'}
             </SecondaryButton>
           </div>
         </div>
       </Card>
+      </RevealOnScroll>
 
       {/* Comparison Matrix */}
-      <div className="space-y-4">
+      <RevealOnScroll className="space-y-4">
         <SectionHeading title={locale === 'ar' ? 'مقارنة المزايا والحدود التقنية' : 'Plan Specification Matrix'} />
         <DataTable
           data={comparisonRows}
@@ -408,7 +433,7 @@ export const PricingPage: React.FC = () => {
             },
           ]}
         />
-      </div>
+      </RevealOnScroll>
     </div>
   );
 };

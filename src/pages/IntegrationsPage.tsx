@@ -1,6 +1,8 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Check, Code2, Copy, Cpu, Layers, Plug, ShieldCheck } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
+import { MOTION_EASE, RevealOnScroll, StaggerGroup, StaggerItem } from '../components/motion';
 import {
   Accordion,
   Breadcrumb,
@@ -273,40 +275,48 @@ console.log('Published StepInside 3D assets:', models);`,
           />
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
-          <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">WebGL2 PBR</span>
-            <StatusLabel
-              label={capabilities?.webgl2Supported ? 'Supported' : 'Blocked'}
-              tone={capabilities?.webgl2Supported ? 'success' : 'danger'}
-            />
-          </div>
-          <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">WebXR AR</span>
-            <StatusLabel
-              label={capabilities?.webXrArSupported ? 'Native XR' : 'Modal Fallback'}
-              tone={capabilities?.webXrArSupported ? 'success' : 'info'}
-            />
-          </div>
-          <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">iOS Quick Look</span>
-            <StatusLabel
-              label={capabilities?.quickLookSupported ? 'Detected' : 'USDZ Ready'}
-              tone={capabilities?.quickLookSupported ? 'success' : 'neutral'}
-            />
-          </div>
-          <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Android Scene Viewer</span>
-            <StatusLabel
-              label={capabilities?.sceneViewerSupported ? 'Detected' : 'GLB Ready'}
-              tone={capabilities?.sceneViewerSupported ? 'success' : 'neutral'}
-            />
-          </div>
-        </div>
+        <StaggerGroup immediate staggerDelay={0.05} className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <StaggerItem>
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">WebGL2 PBR</span>
+              <StatusLabel
+                label={capabilities?.webgl2Supported ? 'Supported' : 'Blocked'}
+                tone={capabilities?.webgl2Supported ? 'success' : 'danger'}
+              />
+            </div>
+          </StaggerItem>
+          <StaggerItem>
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">WebXR AR</span>
+              <StatusLabel
+                label={capabilities?.webXrArSupported ? 'Native XR' : 'Modal Fallback'}
+                tone={capabilities?.webXrArSupported ? 'success' : 'info'}
+              />
+            </div>
+          </StaggerItem>
+          <StaggerItem>
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">iOS Quick Look</span>
+              <StatusLabel
+                label={capabilities?.quickLookSupported ? 'Detected' : 'USDZ Ready'}
+                tone={capabilities?.quickLookSupported ? 'success' : 'neutral'}
+              />
+            </div>
+          </StaggerItem>
+          <StaggerItem>
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Android Scene Viewer</span>
+              <StatusLabel
+                label={capabilities?.sceneViewerSupported ? 'Detected' : 'GLB Ready'}
+                tone={capabilities?.sceneViewerSupported ? 'success' : 'neutral'}
+              />
+            </div>
+          </StaggerItem>
+        </StaggerGroup>
       </Card>
 
       {/* Interactive Embed Configurator + Live Preview */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <RevealOnScroll className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <Card padding="lg" className="lg:col-span-5 space-y-5">
           <div className="flex items-center gap-2">
             <Code2 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -398,10 +408,10 @@ console.log('Published StepInside 3D assets:', models);`,
             />
           </Suspense>
         </div>
-      </div>
+      </RevealOnScroll>
 
       {/* Platform Connectors */}
-      <section className="space-y-5">
+      <RevealOnScroll className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <Plug className="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -424,59 +434,69 @@ console.log('Published StepInside 3D assets:', models);`,
           />
         </div>
 
-        <Card padding="lg" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-6 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">{activeDoc.title}</h3>
-              <StatusLabel label={activeDoc.badge} tone="info" />
-            </div>
-            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{activeDoc.summary}</p>
-            <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
-              {activeDoc.steps.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
-            <div className="pt-2 flex flex-wrap gap-3">
-              <PrimaryButton
-                type="button"
-                size="sm"
-                onClick={() =>
-                  navigate('contact', null, {
-                    inquiryService: 'AR for E-Commerce',
-                    inquiryNotes: `Integration assistance requested for ${activeDoc.title} (model preset: ${embedModel}).`,
-                  })
-                }
-              >
-                {locale === 'ar' ? 'طلب دعم الربط التقني' : 'Request Integration Support'}
-              </PrimaryButton>
-              <SecondaryButton type="button" size="sm" onClick={() => navigate('catalog')}>
-                <Layers className="w-3.5 h-3.5" />
-                <span>{locale === 'ar' ? 'استعراض الكتالوج' : 'Browse 3D Catalog'}</span>
-              </SecondaryButton>
-            </div>
-          </div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={platformTab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.16, ease: MOTION_EASE }}
+          >
+            <Card padding="lg" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="lg:col-span-6 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">{activeDoc.title}</h3>
+                  <StatusLabel label={activeDoc.badge} tone="info" />
+                </div>
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{activeDoc.summary}</p>
+                <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+                  {activeDoc.steps.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
+                <div className="pt-2 flex flex-wrap gap-3">
+                  <PrimaryButton
+                    type="button"
+                    size="sm"
+                    onClick={() =>
+                      navigate('contact', null, {
+                        inquiryService: 'AR for E-Commerce',
+                        inquiryNotes: `Integration assistance requested for ${activeDoc.title} (model preset: ${embedModel}).`,
+                      })
+                    }
+                  >
+                    {locale === 'ar' ? 'طلب دعم الربط التقني' : 'Request Integration Support'}
+                  </PrimaryButton>
+                  <SecondaryButton type="button" size="sm" onClick={() => navigate('catalog')}>
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>{locale === 'ar' ? 'استعراض الكتالوج' : 'Browse 3D Catalog'}</span>
+                  </SecondaryButton>
+                </div>
+              </div>
 
-          <div className="lg:col-span-6 space-y-2">
-            <div className="flex items-center justify-between text-xs text-slate-500">
-              <span className="font-mono">{platformTab.toUpperCase()} Integration Snippet</span>
-              <SecondaryButton type="button" size="sm" onClick={() => copyText('platform', activeDoc.code)}>
-                {copiedKey === 'platform' ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-                <span>{locale === 'ar' ? 'نسخ' : 'Copy'}</span>
-              </SecondaryButton>
-            </div>
-            <pre className="rounded-xl bg-slate-950 text-slate-100 p-4 text-xs font-mono overflow-x-auto leading-relaxed">
-              <code>{activeDoc.code}</code>
-            </pre>
-          </div>
-        </Card>
-      </section>
+              <div className="lg:col-span-6 space-y-2">
+                <div className="flex items-center justify-between text-xs text-slate-500">
+                  <span className="font-mono">{platformTab.toUpperCase()} Integration Snippet</span>
+                  <SecondaryButton type="button" size="sm" onClick={() => copyText('platform', activeDoc.code)}>
+                    {copiedKey === 'platform' ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>{locale === 'ar' ? 'نسخ' : 'Copy'}</span>
+                  </SecondaryButton>
+                </div>
+                <pre className="rounded-xl bg-slate-950 text-slate-100 p-4 text-xs font-mono overflow-x-auto leading-relaxed">
+                  <code>{activeDoc.code}</code>
+                </pre>
+              </div>
+            </Card>
+          </motion.div>
+        </AnimatePresence>
+      </RevealOnScroll>
 
       {/* REST API Reference Table */}
-      <section className="space-y-4">
+      <RevealOnScroll className="space-y-4">
         <h2 className="text-xl font-bold text-slate-900 dark:text-white">
           {locale === 'ar' ? 'مرجع نقاط الواجهة البرمجية (Endpoints)' : 'Core API Endpoints'}
         </h2>
@@ -504,7 +524,7 @@ console.log('Published StepInside 3D assets:', models);`,
             },
           ]}
         />
-      </section>
+      </RevealOnScroll>
 
       {/* Security & Delivery Accordion */}
       <Accordion

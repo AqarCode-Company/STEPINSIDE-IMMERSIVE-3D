@@ -1,6 +1,14 @@
 import React, { Suspense, lazy, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Box, Check, Code2, Copy, Eye, LayoutGrid, Layers, Table2 } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
+import {
+  AnimatedCounter,
+  MOTION_EASE,
+  SpotlightCard,
+  StaggerGroup,
+  StaggerItem,
+} from '../components/motion';
 import {
   Breadcrumb,
   Card,
@@ -21,6 +29,9 @@ import {
 import type { Model3DAsset } from '../types/platform';
 
 const ModelViewer = lazy(() => import('../three/ModelViewer').then((m) => ({ default: m.ModelViewer })));
+const CustomModelDropViewer = lazy(() =>
+  import('../three/CustomModelDropViewer').then((m) => ({ default: m.CustomModelDropViewer }))
+);
 
 export const CatalogPage: React.FC = () => {
   const { bootstrap, locale, navigate, pushToast, t } = useApp();
@@ -32,6 +43,7 @@ export const CatalogPage: React.FC = () => {
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 
   const [inspectModel, setInspectModel] = useState<Model3DAsset | null>(null);
+  const [inspectTab, setInspectTab] = useState<'viewer' | 'inspector'>('viewer');
   const [embedModel, setEmbedModel] = useState<Model3DAsset | null>(null);
   const [embedEnableAr, setEmbedEnableAr] = useState(true);
   const [embedEnableRuler, setEmbedEnableRuler] = useState(false);
@@ -112,21 +124,32 @@ export const CatalogPage: React.FC = () => {
       </div>
 
       {/* Summary Telemetry Bar */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label={locale === 'ar' ? 'إجمالي الأصول' : 'Catalog Assets'} value={models.length} />
-        <StatCard
-          label={locale === 'ar' ? 'الحجم الإجمالي المضغوط' : 'Compressed Library'}
-          value={`${totalSizeMb} MB`}
-        />
-        <StatCard
-          label={locale === 'ar' ? 'متوسط المضلعات' : 'Mean Polygon Budget'}
-          value={avgPolys.toLocaleString()}
-        />
-        <StatCard
-          label={locale === 'ar' ? 'الصيغ المدعومة' : 'Delivery Formats'}
-          value="GLB · glTF · USDZ"
-        />
-      </div>
+      <StaggerGroup immediate staggerDelay={0.05} className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StaggerItem>
+          <StatCard
+            label={locale === 'ar' ? 'إجمالي الأصول' : 'Catalog Assets'}
+            value={<AnimatedCounter value={models.length} />}
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard
+            label={locale === 'ar' ? 'الحجم الإجمالي المضغوط' : 'Compressed Library'}
+            value={<AnimatedCounter value={Number(totalSizeMb)} decimals={2} suffix=" MB" />}
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard
+            label={locale === 'ar' ? 'متوسط المضلعات' : 'Mean Polygon Budget'}
+            value={<AnimatedCounter value={avgPolys} />}
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard
+            label={locale === 'ar' ? 'الصيغ المدعومة' : 'Delivery Formats'}
+            value="GLB · glTF · USDZ"
+          />
+        </StaggerItem>
+      </StaggerGroup>
 
       {/* Search & Filter Toolbar */}
       <Card padding="sm" className="flex flex-wrap items-center justify-between gap-3">
@@ -199,132 +222,159 @@ export const CatalogPage: React.FC = () => {
             setCategoryFilter('ALL');
           }}
         />
-      ) : viewMode === 'table' ? (
-        <DataTable
-          data={filteredModels}
-          keyExtractor={(m) => m.id}
-          columns={[
-            {
-              key: 'name',
-              header: locale === 'ar' ? 'الأصل ثلاثي الأبعاد' : 'Asset',
-              sortValue: (m) => m.name,
-              render: (m) => (
-                <div>
-                  <div className="font-semibold text-slate-900 dark:text-white">{m.name}</div>
-                  <div className="text-slate-500">{m.category} · v{m.version}</div>
-                </div>
-              ),
-            },
-            {
-              key: 'format',
-              header: locale === 'ar' ? 'الصيغة' : 'Format',
-              cellClassName: 'font-mono',
-              render: (m) => m.format,
-            },
-            {
-              key: 'polys',
-              header: locale === 'ar' ? 'المضلعات' : 'Polygons',
-              align: 'end',
-              sortValue: (m) => m.polyCount,
-              cellClassName: 'font-mono tabular-nums',
-              render: (m) => m.polyCount.toLocaleString(),
-            },
-            {
-              key: 'size',
-              header: locale === 'ar' ? 'الحجم' : 'Size',
-              align: 'end',
-              sortValue: (m) => m.fileSizeKb,
-              cellClassName: 'font-mono tabular-nums',
-              render: (m) => `${m.fileSizeKb} KB`,
-            },
-            {
-              key: 'status',
-              header: locale === 'ar' ? 'الحالة' : 'Status',
-              render: (m) => <StatusLabel label={m.status} tone={statusTone(m.status)} />,
-            },
-            {
-              key: 'actions',
-              header: locale === 'ar' ? 'إجراءات' : 'Actions',
-              align: 'end',
-              render: (m) => (
-                <div className="inline-flex items-center gap-2">
-                  <SecondaryButton type="button" size="sm" onClick={() => setInspectModel(m)}>
-                    <Eye className="w-3.5 h-3.5" />
-                    <span>{locale === 'ar' ? 'معاينة' : 'Inspect'}</span>
-                  </SecondaryButton>
-                  <PrimaryButton type="button" size="sm" onClick={() => setEmbedModel(m)}>
-                    <Code2 className="w-3.5 h-3.5" />
-                    <span>{locale === 'ar' ? 'تضمين' : 'Embed'}</span>
-                  </PrimaryButton>
-                </div>
-              ),
-            },
-          ]}
-        />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredModels.map((asset) => (
-            <Card key={asset.id} className="flex flex-col justify-between gap-5">
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                      {asset.format} · v{asset.version} · {asset.compressionStatus}
+        <AnimatePresence mode="wait">
+          {viewMode === 'table' ? (
+          <motion.div
+            key="table-view"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18, ease: MOTION_EASE }}
+          >
+            <DataTable
+              data={filteredModels}
+              keyExtractor={(m) => m.id}
+              columns={[
+                {
+                  key: 'name',
+                  header: locale === 'ar' ? 'الأصل ثلاثي الأبعاد' : 'Asset',
+                  sortValue: (m) => m.name,
+                  render: (m) => (
+                    <div>
+                      <div className="font-semibold text-slate-900 dark:text-white">{m.name}</div>
+                      <div className="text-slate-500">{m.category} · v{m.version}</div>
                     </div>
-                    <h2 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">{asset.name}</h2>
-                  </div>
-                  <StatusLabel label={asset.status} tone={statusTone(asset.status)} />
-                </div>
-
-                <p className="text-xs text-slate-500 dark:text-slate-400">{asset.category}</p>
-
-                <div className="grid grid-cols-3 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
-                  <div>
-                    <div className="text-slate-500">{locale === 'ar' ? 'المضلعات' : 'Polygons'}</div>
-                    <div className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
-                      {asset.polyCount.toLocaleString()}
+                  ),
+                },
+                {
+                  key: 'format',
+                  header: locale === 'ar' ? 'الصيغة' : 'Format',
+                  cellClassName: 'font-mono',
+                  render: (m) => m.format,
+                },
+                {
+                  key: 'polys',
+                  header: locale === 'ar' ? 'المضلعات' : 'Polygons',
+                  align: 'end',
+                  sortValue: (m) => m.polyCount,
+                  cellClassName: 'font-mono tabular-nums',
+                  render: (m) => m.polyCount.toLocaleString(),
+                },
+                {
+                  key: 'size',
+                  header: locale === 'ar' ? 'الحجم' : 'Size',
+                  align: 'end',
+                  sortValue: (m) => m.fileSizeKb,
+                  cellClassName: 'font-mono tabular-nums',
+                  render: (m) => `${m.fileSizeKb} KB`,
+                },
+                {
+                  key: 'status',
+                  header: locale === 'ar' ? 'الحالة' : 'Status',
+                  render: (m) => <StatusLabel label={m.status} tone={statusTone(m.status)} />,
+                },
+                {
+                  key: 'actions',
+                  header: locale === 'ar' ? 'إجراءات' : 'Actions',
+                  align: 'end',
+                  render: (m) => (
+                    <div className="inline-flex items-center gap-2">
+                      <SecondaryButton type="button" size="sm" onClick={() => setInspectModel(m)}>
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>{locale === 'ar' ? 'معاينة' : 'Inspect'}</span>
+                      </SecondaryButton>
+                      <PrimaryButton type="button" size="sm" onClick={() => setEmbedModel(m)}>
+                        <Code2 className="w-3.5 h-3.5" />
+                        <span>{locale === 'ar' ? 'تضمين' : 'Embed'}</span>
+                      </PrimaryButton>
                     </div>
-                  </div>
-                  <div>
-                    <div className="text-slate-500">{locale === 'ar' ? 'حجم الملف' : 'Payload'}</div>
-                    <div className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
-                      {asset.fileSizeKb} KB
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-slate-500">{locale === 'ar' ? 'النموذج' : 'Scene Rig'}</div>
-                    <div className="font-mono font-semibold text-slate-900 dark:text-white">{asset.modelType}</div>
-                  </div>
-                </div>
-              </div>
+                  ),
+                },
+              ]}
+            />
+          </motion.div>
+        ) : (
+          <motion.div
+            key="grid-view"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18, ease: MOTION_EASE }}
+          >
+            <StaggerGroup immediate staggerDelay={0.04} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {filteredModels.map((asset) => (
+                <StaggerItem key={asset.id}>
+                  <SpotlightCard className="h-full p-6">
+                    <div className="h-full flex flex-col justify-between gap-5">
+                      <div className="space-y-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                              {asset.format} · v{asset.version} · {asset.compressionStatus}
+                            </div>
+                            <h2 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">{asset.name}</h2>
+                          </div>
+                          <StatusLabel label={asset.status} tone={statusTone(asset.status)} />
+                        </div>
 
-              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <PrimaryButton type="button" size="sm" onClick={() => setInspectModel(asset)}>
-                  <Eye className="w-3.5 h-3.5" />
-                  <span>{locale === 'ar' ? 'فحص 3D و AR' : 'Inspect 3D / AR'}</span>
-                </PrimaryButton>
-                <SecondaryButton
-                  type="button"
-                  size="sm"
-                  onClick={() => navigate('studio', null, { model: asset.modelType })}
-                >
-                  <Layers className="w-3.5 h-3.5" />
-                  <span>{locale === 'ar' ? 'فتح بالاستوديو' : 'Open Studio'}</span>
-                </SecondaryButton>
-                <SecondaryButton type="button" size="sm" onClick={() => setEmbedModel(asset)}>
-                  <Code2 className="w-3.5 h-3.5" />
-                  <span>{locale === 'ar' ? 'كود التضمين' : 'Embed Code'}</span>
-                </SecondaryButton>
-              </div>
-            </Card>
-          ))}
-        </div>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{asset.category}</p>
+
+                        <div className="grid grid-cols-3 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+                          <div>
+                            <div className="text-slate-500">{locale === 'ar' ? 'المضلعات' : 'Polygons'}</div>
+                            <div className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
+                              {asset.polyCount.toLocaleString()}
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-slate-500">{locale === 'ar' ? 'حجم الملف' : 'Payload'}</div>
+                            <div className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
+                              {asset.fileSizeKb} KB
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-slate-500">{locale === 'ar' ? 'النموذج' : 'Scene Rig'}</div>
+                            <div className="font-mono font-semibold text-slate-900 dark:text-white">{asset.modelType}</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <PrimaryButton type="button" size="sm" onClick={() => setInspectModel(asset)}>
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>{locale === 'ar' ? 'فحص 3D و AR' : 'Inspect 3D / AR'}</span>
+                        </PrimaryButton>
+                        <SecondaryButton
+                          type="button"
+                          size="sm"
+                          onClick={() => navigate('studio', null, { model: asset.modelType })}
+                        >
+                          <Layers className="w-3.5 h-3.5" />
+                          <span>{locale === 'ar' ? 'فتح بالاستوديو' : 'Open Studio'}</span>
+                        </SecondaryButton>
+                        <SecondaryButton type="button" size="sm" onClick={() => setEmbedModel(asset)}>
+                          <Code2 className="w-3.5 h-3.5" />
+                          <span>{locale === 'ar' ? 'كود التضمين' : 'Embed Code'}</span>
+                        </SecondaryButton>
+                      </div>
+                    </div>
+                  </SpotlightCard>
+                </StaggerItem>
+              ))}
+            </StaggerGroup>
+          </motion.div>
+        )}
+        </AnimatePresence>
       )}
 
       {/* Quick 3D Inspect Modal */}
       <Modal
         open={Boolean(inspectModel)}
-        onClose={() => setInspectModel(null)}
+        onClose={() => {
+          setInspectModel(null);
+          setInspectTab('viewer');
+        }}
         title={inspectModel?.name}
         subtitle={
           inspectModel
@@ -335,14 +385,32 @@ export const CatalogPage: React.FC = () => {
         size="xl"
       >
         {inspectModel && (
-          <Suspense fallback={<SkeletonBlock className="h-[460px] w-full rounded-xl" />}>
-            <ModelViewer
-              modelType={inspectModel.modelType}
-              showModelSwitcher={false}
-              heightClass="h-[460px]"
-              label={inspectModel.name}
-            />
-          </Suspense>
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <SegmentedControl
+                variant="segmented"
+                value={inspectTab}
+                onChange={(val) => setInspectTab(val as 'viewer' | 'inspector')}
+                ariaLabel={locale === 'ar' ? 'وضع الفحص ثلاثي الأبعاد' : '3D Inspection Mode'}
+                options={[
+                  { value: 'viewer', label: locale === 'ar' ? 'عارض 3D والواقع المعزز' : 'Interactive 3D & AR' },
+                  { value: 'inspector', label: locale === 'ar' ? 'فاحص الهندسة و GLB' : 'Geometry & GLB Inspector' },
+                ]}
+              />
+            </div>
+            <Suspense fallback={<SkeletonBlock className="h-[460px] w-full rounded-xl" />}>
+              {inspectTab === 'viewer' ? (
+                <ModelViewer
+                  modelType={inspectModel.modelType}
+                  showModelSwitcher={false}
+                  heightClass="h-[460px]"
+                  label={inspectModel.name}
+                />
+              ) : (
+                <CustomModelDropViewer initialModel={inspectModel.modelType} heightClass="h-[460px]" />
+              )}
+            </Suspense>
+          </div>
         )}
       </Modal>
 

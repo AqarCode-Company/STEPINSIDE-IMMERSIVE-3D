@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUp, Globe, Monitor, Moon, Search, Sun } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
+import { MOTION_EASE, MOTION_SPRING } from '../motion';
 import { Modal, PrimaryButton, SearchInput, SecondaryButton, SegmentedControl, Tooltip } from '../ui';
 
 export const WorkspaceToolbar: React.FC = () => {
@@ -175,29 +177,38 @@ export const GlobalSearchModal: React.FC = () => {
 
 export const CookieConsentBar: React.FC = () => {
   const { cookieConsent, setCookieConsent, navigate, t } = useApp();
-  if (cookieConsent !== null) return null;
 
   return (
-    <div className="fixed bottom-4 start-4 z-40 max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xl">
-      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{t.global.cookieText}</p>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <PrimaryButton type="button" size="sm" onClick={() => setCookieConsent('accepted')}>
-            {t.global.cookieAccept}
-          </PrimaryButton>
-          <SecondaryButton type="button" size="sm" onClick={() => setCookieConsent('declined')}>
-            {t.global.cookieDecline}
-          </SecondaryButton>
-        </div>
-        <button
-          type="button"
-          onClick={() => navigate('legal')}
-          className="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+    <AnimatePresence>
+      {cookieConsent === null && (
+        <motion.div
+          initial={{ opacity: 0, y: 18, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 14, scale: 0.98 }}
+          transition={{ duration: 0.24, ease: MOTION_EASE }}
+          className="fixed bottom-4 start-4 z-40 max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xl"
         >
-          {t.nav.legal}
-        </button>
-      </div>
-    </div>
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{t.global.cookieText}</p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <PrimaryButton type="button" size="sm" onClick={() => setCookieConsent('accepted')}>
+                {t.global.cookieAccept}
+              </PrimaryButton>
+              <SecondaryButton type="button" size="sm" onClick={() => setCookieConsent('declined')}>
+                {t.global.cookieDecline}
+              </SecondaryButton>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('legal')}
+              className="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+            >
+              {t.nav.legal}
+            </button>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
 
@@ -211,19 +222,30 @@ export const ScrollToTopButton: React.FC = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  if (!visible) return null;
   return (
-    <div className="fixed bottom-6 end-6 z-30">
-      <Tooltip label={t.global.backToTop} position="top">
-        <button
-          type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          aria-label={t.global.backToTop}
-          className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 shadow-md hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.85, y: 10 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.85, y: 10 }}
+          transition={MOTION_SPRING}
+          className="fixed bottom-6 end-6 z-30"
         >
-          <ArrowUp className="w-4 h-4" />
-        </button>
-      </Tooltip>
-    </div>
+          <Tooltip label={t.global.backToTop} position="top">
+            <motion.button
+              type="button"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.94 }}
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              aria-label={t.global.backToTop}
+              className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 shadow-md hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            >
+              <ArrowUp className="w-4 h-4" />
+            </motion.button>
+          </Tooltip>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

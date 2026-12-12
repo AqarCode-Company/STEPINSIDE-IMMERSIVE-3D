@@ -28,8 +28,11 @@ interface BootstrapData {
   cms: CmsSettings;
 }
 
+export type StudioWorkbenchId = 'studio' | 'configurator' | 'tour' | 'floorplan' | 'inspector';
+
 interface StudioDraftContext {
   model?: 'armchair' | 'villa' | 'floorplan' | 'kiosk';
+  workbench?: StudioWorkbenchId;
   inquiryService?: string;
   inquiryNotes?: string;
 }
@@ -67,13 +70,23 @@ function resolveInitialRoute(): {
   view: RouteView;
   slug: string | null;
   model?: 'armchair' | 'villa' | 'floorplan' | 'kiosk';
+  workbench?: StudioWorkbenchId;
 } {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   const params = new URLSearchParams(window.location.search);
   const modelParam = params.get('model');
+  const workbenchParam = params.get('workbench');
   const validModel =
     modelParam === 'armchair' || modelParam === 'villa' || modelParam === 'floorplan' || modelParam === 'kiosk'
       ? modelParam
+      : undefined;
+  const validWorkbench =
+    workbenchParam === 'studio' ||
+    workbenchParam === 'configurator' ||
+    workbenchParam === 'tour' ||
+    workbenchParam === 'floorplan' ||
+    workbenchParam === 'inspector'
+      ? workbenchParam
       : undefined;
 
   if (path === '/') return { view: 'home', slug: null };
@@ -81,7 +94,7 @@ function resolveInitialRoute(): {
   if (path.startsWith('/solutions/')) {
     return { view: 'solutions', slug: path.replace('/solutions/', '') };
   }
-  if (path === '/studio') return { view: 'studio', slug: null, model: validModel };
+  if (path === '/studio') return { view: 'studio', slug: null, model: validModel, workbench: validWorkbench };
   if (path === '/catalog') return { view: 'catalog', slug: null };
   if (path === '/pricing') return { view: 'pricing', slug: null };
   if (path === '/integrations') return { view: 'integrations', slug: null };
@@ -113,9 +126,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const initial = useMemo(() => resolveInitialRoute(), []);
   const [route, setRoute] = useState<RouteView>(initial.view);
   const [activeSolutionSlug, setActiveSolutionSlug] = useState<string | null>(initial.slug);
-  const [studioDraft, setStudioDraft] = useState<StudioDraftContext>(() =>
-    initial.model ? { model: initial.model } : {}
-  );
+  const [studioDraft, setStudioDraft] = useState<StudioDraftContext>(() => ({
+    ...(initial.model ? { model: initial.model } : {}),
+    ...(initial.workbench ? { workbench: initial.workbench } : {}),
+  }));
 
   const [cookieConsent, setCookieConsentState] = useState<'accepted' | 'declined' | null>(() => {
     const saved = localStorage.getItem('stepinside-cookie-consent');
@@ -155,7 +169,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const next = resolveInitialRoute();
       setRoute(next.view);
       setActiveSolutionSlug(next.slug);
-      if (next.model) setStudioDraft((prev) => ({ ...prev, model: next.model }));
+      if (next.model || next.workbench) {
+        setStudioDraft((prev) => ({
+          ...prev,
+          ...(next.model ? { model: next.model } : {}),
+          ...(next.workbench ? { workbench: next.workbench } : {}),
+        }));
+      }
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -227,8 +247,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (view === 'solutions') targetPath = slug ? `/solutions/${slug}` : '/solutions';
       else if (view !== 'home') targetPath = `/${view}`;
 
-      if (view === 'studio' && draft?.model) {
-        targetPath = `/studio?model=${draft.model}`;
+      if (view === 'studio' && (draft?.model || draft?.workbench)) {
+        const sp = new URLSearchParams();
+        if (draft.workbench) sp.set('workbench', draft.workbench);
+        if (draft.model) sp.set('model', draft.model);
+        targetPath = `/studio?${sp.toString()}`;
       }
 
       if (draft) {

@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { Check, ChevronDown, Search } from 'lucide-react';
+import { MOTION_EASE } from '../motion';
 
 export interface SelectOption<T extends string = string> {
   value: T;
@@ -215,82 +217,90 @@ export function Select<T extends string = string>({
       : 'px-3.5 py-2.5 text-sm rounded-lg gap-2 min-h-[42px]';
 
   const menuElement =
-    open && menuPos
+    typeof document !== 'undefined'
       ? createPortal(
-          <div
-            ref={menuRef}
-            id={listboxId}
-            role="listbox"
-            aria-labelledby={controlId}
-            onKeyDown={handleKeyDown}
-            style={{
-              position: 'fixed',
-              top: menuPos.top,
-              bottom: menuPos.bottom,
-              left: menuPos.left,
-              minWidth: menuPos.minWidth,
-            }}
-            className={`z-[70] max-w-[min(340px,92vw)] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden ${menuClassName}`}
-          >
-            {searchable && (
-              <div className="p-2 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-1.5">
-                  <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <input
-                    ref={searchInputRef}
-                    type="text"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder={searchPlaceholder}
-                    className="w-full bg-transparent text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
-                  />
-                </div>
-              </div>
-            )}
+          <AnimatePresence>
+            {open && menuPos && (
+              <motion.div
+                ref={menuRef}
+                id={listboxId}
+                role="listbox"
+                aria-labelledby={controlId}
+                onKeyDown={handleKeyDown}
+                initial={{ opacity: 0, scale: 0.97, y: menuPos.openUpward ? 6 : -6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.97, y: menuPos.openUpward ? 4 : -4 }}
+                transition={{ duration: 0.14, ease: MOTION_EASE }}
+                style={{
+                  position: 'fixed',
+                  top: menuPos.top,
+                  bottom: menuPos.bottom,
+                  left: menuPos.left,
+                  minWidth: menuPos.minWidth,
+                }}
+                className={`z-[70] max-w-[min(340px,92vw)] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden ${menuClassName}`}
+              >
+                {searchable && (
+                  <div className="p-2 border-b border-slate-100 dark:border-slate-800">
+                    <div className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-1.5">
+                      <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <input
+                        ref={searchInputRef}
+                        type="text"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder={searchPlaceholder}
+                        className="w-full bg-transparent text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                )}
 
-            <div className="max-h-60 overflow-y-auto py-1">
-              {filteredOptions.length === 0 ? (
-                <div className="px-3 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
-                  No matching options
-                </div>
-              ) : (
-                filteredOptions.map((opt, idx) => {
-                  const isSelected = opt.value === value;
-                  const isActive = idx === activeIndex;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      disabled={opt.disabled}
-                      onMouseEnter={() => setActiveIndex(idx)}
-                      onClick={() => commitSelection(opt)}
-                      className={`w-full flex items-center justify-between gap-3 px-3 py-2 text-start transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
-                        size === 'sm' ? 'text-xs' : 'text-sm'
-                      } ${
-                        isSelected
-                          ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 font-semibold'
-                          : isActive
-                            ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
-                            : 'text-slate-700 dark:text-slate-200'
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <div className="truncate">{opt.label}</div>
-                        {opt.description && (
-                          <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400 truncate">
-                            {opt.description}
+                <div className="max-h-60 overflow-y-auto py-1">
+                  {filteredOptions.length === 0 ? (
+                    <div className="px-3 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                      No matching options
+                    </div>
+                  ) : (
+                    filteredOptions.map((opt, idx) => {
+                      const isSelected = opt.value === value;
+                      const isActive = idx === activeIndex;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          disabled={opt.disabled}
+                          onMouseEnter={() => setActiveIndex(idx)}
+                          onClick={() => commitSelection(opt)}
+                          className={`w-full flex items-center justify-between gap-3 px-3 py-2 text-start transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                            size === 'sm' ? 'text-xs' : 'text-sm'
+                          } ${
+                            isSelected
+                              ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 font-semibold'
+                              : isActive
+                                ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
+                                : 'text-slate-700 dark:text-slate-200'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div className="truncate">{opt.label}</div>
+                            {opt.description && (
+                              <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400 truncate">
+                                {opt.description}
+                              </div>
+                            )}
                           </div>
-                        )}
-                      </div>
-                      {isSelected && <Check className="w-3.5 h-3.5 shrink-0 text-blue-600 dark:text-blue-400" />}
-                    </button>
-                  );
-                })
-              )}
-            </div>
-          </div>,
+                          {isSelected && <Check className="w-3.5 h-3.5 shrink-0 text-blue-600 dark:text-blue-400" />}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
           document.body
         )
       : null;

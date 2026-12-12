@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { Check, ChevronDown } from 'lucide-react';
+import { MOTION_EASE } from '../motion';
 
 export interface DropdownMenuItem {
   id: string;
@@ -98,50 +100,58 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
   const toggle = () => setOpen((prev) => !prev);
 
   const menuPortal =
-    open && menuPos
+    typeof document !== 'undefined'
       ? createPortal(
-          <div
-            ref={menuRef}
-            id={menuId}
-            role="menu"
-            aria-labelledby={triggerId}
-            style={{ position: 'fixed', top: menuPos.top, bottom: menuPos.bottom, left: menuPos.left }}
-            className={`z-[70] min-w-[220px] max-w-[90vw] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl py-1 ${menuClassName}`}
-          >
-            {items.map((item) => (
-              <React.Fragment key={item.id}>
-                {item.dividerBefore && <div className="my-1 border-t border-slate-100 dark:border-slate-800" />}
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={item.disabled}
-                  onClick={() => {
-                    if (item.disabled) return;
-                    item.onSelect();
-                    setOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between gap-3 px-3.5 py-2 text-start text-xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
-                    item.destructive
-                      ? 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30'
-                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5 min-w-0">
-                    {item.icon && <span className="shrink-0 opacity-80">{item.icon}</span>}
-                    <span className="min-w-0">
-                      <span className="block font-medium truncate">{item.label}</span>
-                      {item.description && (
-                        <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                          {item.description}
+          <AnimatePresence>
+            {open && menuPos && (
+              <motion.div
+                ref={menuRef}
+                id={menuId}
+                role="menu"
+                aria-labelledby={triggerId}
+                initial={{ opacity: 0, scale: 0.96, y: menuPos.bottom ? 6 : -6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.97, y: menuPos.bottom ? 4 : -4 }}
+                transition={{ duration: 0.14, ease: MOTION_EASE }}
+                style={{ position: 'fixed', top: menuPos.top, bottom: menuPos.bottom, left: menuPos.left }}
+                className={`z-[70] min-w-[220px] max-w-[90vw] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl py-1 ${menuClassName}`}
+              >
+                {items.map((item) => (
+                  <React.Fragment key={item.id}>
+                    {item.dividerBefore && <div className="my-1 border-t border-slate-100 dark:border-slate-800" />}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      disabled={item.disabled}
+                      onClick={() => {
+                        if (item.disabled) return;
+                        item.onSelect();
+                        setOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between gap-3 px-3.5 py-2 text-start text-xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                        item.destructive
+                          ? 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30'
+                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        {item.icon && <span className="shrink-0 opacity-80">{item.icon}</span>}
+                        <span className="min-w-0">
+                          <span className="block font-medium truncate">{item.label}</span>
+                          {item.description && (
+                            <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                              {item.description}
+                            </span>
+                          )}
                         </span>
-                      )}
-                    </span>
-                  </span>
-                  {item.checked && <Check className="w-3.5 h-3.5 shrink-0 text-blue-600 dark:text-blue-400" />}
-                </button>
-              </React.Fragment>
-            ))}
-          </div>,
+                      </span>
+                      {item.checked && <Check className="w-3.5 h-3.5 shrink-0 text-blue-600 dark:text-blue-400" />}
+                    </button>
+                  </React.Fragment>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>,
           document.body
         )
       : null;

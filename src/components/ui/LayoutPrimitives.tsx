@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
+import { MOTION_EASE, MOTION_SPRING } from '../motion';
 
 export interface SegmentedOption<T extends string = string> {
   value: T;
@@ -32,6 +34,8 @@ export function SegmentedControl<T extends string = string>({
   className = '',
   ariaLabel,
 }: SegmentedControlProps<T>) {
+  const controlUid = useId();
+
   if (variant === 'underline') {
     return (
       <div
@@ -49,16 +53,23 @@ export function SegmentedControl<T extends string = string>({
               aria-selected={active}
               aria-label={opt.ariaLabel || opt.label}
               onClick={() => onChange(opt.value)}
-              className={`inline-flex items-center gap-2 py-2.5 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`relative inline-flex items-center gap-2 py-2.5 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 active
-                  ? 'border-blue-600 text-slate-900 dark:text-white'
-                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'text-slate-900 dark:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               {opt.icon}
               {opt.label && <span>{opt.label}</span>}
               {opt.count !== undefined && (
                 <span className="font-mono text-[11px] text-slate-400 tabular-nums">{opt.count}</span>
+              )}
+              {active && (
+                <motion.span
+                  layoutId={`seg-underline-${controlUid}`}
+                  transition={MOTION_SPRING}
+                  className="absolute inset-x-0 bottom-0 h-0.5 bg-blue-600 dark:bg-blue-400 rounded-full"
+                />
               )}
             </button>
           );
@@ -80,17 +91,26 @@ export function SegmentedControl<T extends string = string>({
               aria-selected={active}
               aria-label={opt.ariaLabel || opt.label}
               onClick={() => onChange(opt.value)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`relative inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 active
-                  ? 'bg-blue-600 text-white'
+                  ? 'text-white'
                   : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
               }`}
             >
-              {opt.icon}
-              {opt.label && <span>{opt.label}</span>}
-              {opt.count !== undefined && (
-                <span className="font-mono text-[11px] opacity-80 tabular-nums">{opt.count}</span>
+              {active && (
+                <motion.span
+                  layoutId={`seg-buttons-${controlUid}`}
+                  transition={MOTION_SPRING}
+                  className="absolute inset-0 rounded-lg bg-blue-600 shadow-xs"
+                />
               )}
+              <span className="relative z-10 inline-flex items-center gap-2">
+                {opt.icon}
+                {opt.label && <span>{opt.label}</span>}
+                {opt.count !== undefined && (
+                  <span className="font-mono text-[11px] opacity-80 tabular-nums">{opt.count}</span>
+                )}
+              </span>
             </button>
           );
         })}
@@ -125,19 +145,28 @@ export function SegmentedControl<T extends string = string>({
             aria-label={opt.ariaLabel || opt.label}
             title={opt.ariaLabel || opt.label}
             onClick={() => onChange(opt.value)}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${paddingClass} ${
+            className={`relative inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${paddingClass} ${
               fullWidth ? 'flex-1' : ''
             } ${
               active
-                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+                ? 'text-slate-900 dark:text-white'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            {opt.icon}
-            {opt.label && <span>{opt.label}</span>}
-            {opt.count !== undefined && (
-              <span className="font-mono text-[11px] opacity-75 tabular-nums">{opt.count}</span>
+            {active && (
+              <motion.span
+                layoutId={`seg-pill-${controlUid}`}
+                transition={MOTION_SPRING}
+                className="absolute inset-0 rounded-md bg-white dark:bg-slate-800 shadow-sm"
+              />
             )}
+            <span className="relative z-10 inline-flex items-center gap-1.5">
+              {opt.icon}
+              {opt.label && <span>{opt.label}</span>}
+              {opt.count !== undefined && (
+                <span className="font-mono text-[11px] opacity-75 tabular-nums">{opt.count}</span>
+              )}
+            </span>
           </button>
         );
       })}
@@ -189,17 +218,34 @@ export const Accordion: React.FC<AccordionProps> = ({
               className="w-full flex items-center justify-between gap-4 text-start text-sm font-semibold text-slate-900 dark:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 rounded"
             >
               <span>{item.title}</span>
-              <ChevronDown
-                className={`w-4 h-4 shrink-0 text-slate-400 transition-transform duration-150 ${
-                  isOpen ? 'rotate-180 text-blue-600 dark:text-blue-400' : ''
-                }`}
-              />
+              <motion.span
+                animate={{ rotate: isOpen ? 180 : 0 }}
+                transition={{ duration: 0.2, ease: MOTION_EASE }}
+                className="shrink-0"
+              >
+                <ChevronDown
+                  className={`w-4 h-4 ${
+                    isOpen ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'
+                  }`}
+                />
+              </motion.span>
             </button>
-            {isOpen && (
-              <div className="mt-2.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                {item.content}
-              </div>
-            )}
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.div
+                  key="content"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.22, ease: MOTION_EASE }}
+                  className="overflow-hidden"
+                >
+                  <div className="mt-2.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    {item.content}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         );
       })}

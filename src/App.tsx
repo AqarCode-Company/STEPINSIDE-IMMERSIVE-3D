@@ -13,6 +13,7 @@ import {
 } from './components/global/GlobalOverlays';
 import { SiteFooter } from './components/layout/SiteFooter';
 import { SiteHeader } from './components/layout/SiteHeader';
+import { MotionProvider, PageTransitionShell, ScrollProgressBar } from './components/motion';
 import { ErrorBoundary, SkeletonBlock, ToastContainer } from './components/ui/Primitives';
 import { HomePage } from './pages/HomePage';
 import {
@@ -50,79 +51,101 @@ function PageSuspense({ children }: { children: React.ReactNode }) {
 }
 
 function AppRouter() {
-  const { route } = useApp();
+  const { route, activeSolutionSlug } = useApp();
 
+  let pageNode: React.ReactNode;
   switch (route) {
     case 'home':
-      return <HomePage />;
+      pageNode = <HomePage />;
+      break;
     case 'solutions':
-      return <SolutionsPage />;
+      pageNode = <SolutionsPage />;
+      break;
     case 'studio':
-      return (
+      pageNode = (
         <PageSuspense>
           <StudioPage />
         </PageSuspense>
       );
+      break;
     case 'catalog':
-      return (
+      pageNode = (
         <PageSuspense>
           <CatalogPage />
         </PageSuspense>
       );
+      break;
     case 'pricing':
-      return (
+      pageNode = (
         <PageSuspense>
           <PricingPage />
         </PageSuspense>
       );
+      break;
     case 'integrations':
-      return (
+      pageNode = (
         <PageSuspense>
           <IntegrationsPage />
         </PageSuspense>
       );
+      break;
     case 'industries':
-      return <IndustriesPage />;
+      pageNode = <IndustriesPage />;
+      break;
     case 'case-studies':
-      return <CaseStudiesPage />;
+      pageNode = <CaseStudiesPage />;
+      break;
     case 'about':
-      return <AboutPage />;
+      pageNode = <AboutPage />;
+      break;
     case 'contact':
-      return <ContactPage />;
+      pageNode = <ContactPage />;
+      break;
     case 'legal':
-      return (
+      pageNode = (
         <PageSuspense>
           <LegalPage />
         </PageSuspense>
       );
+      break;
     case 'admin':
-      return (
+      pageNode = (
         <PageSuspense>
           <AdminDashboard />
         </PageSuspense>
       );
+      break;
     default:
-      return <NotFoundPage />;
+      pageNode = <NotFoundPage />;
   }
+
+  return (
+    <PageTransitionShell routeKey={`${route}:${activeSolutionSlug || ''}`}>
+      {pageNode}
+    </PageTransitionShell>
+  );
 }
 
 export default function App() {
   return (
     <ErrorBoundary>
-      <AppProvider>
-        <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-[#0B0F17] dark:text-slate-100">
-          <SiteHeader />
-          <WorkspaceToolbar />
-          <main className="flex-1">
-            <AppRouter />
-          </main>
-          <SiteFooter />
-          <GlobalSearchModal />
-          <CookieConsentBar />
-          <ScrollToTopButton />
-          <ToastContainer />
-        </div>
-      </AppProvider>
+      <MotionProvider>
+        <AppProvider>
+          <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-[#0B0F17] dark:text-slate-100">
+            <ScrollProgressBar />
+            <SiteHeader />
+            <WorkspaceToolbar />
+            <main className="flex-1">
+              <AppRouter />
+            </main>
+            <SiteFooter />
+            <GlobalSearchModal />
+            <CookieConsentBar />
+            <ScrollToTopButton />
+            <ToastContainer />
+          </div>
+        </AppProvider>
+      </MotionProvider>
     </ErrorBoundary>
   );
 }

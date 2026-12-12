@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, CheckCircle2, ChevronRight, Info, Inbox, X } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
+import { MOTION_EASE } from '../motion';
 
 import { Modal } from './Modal';
 
@@ -179,31 +181,38 @@ export const ConfirmDialog: React.FC<{
 
 export const ToastContainer: React.FC = () => {
   const { toasts, dismissToast } = useApp();
-  if (toasts.length === 0) return null;
+
   return (
     <div className="fixed bottom-4 end-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
-      {toasts.map((toast) => (
-        <div
-          key={toast.id}
-          role="status"
-          className="pointer-events-auto flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 text-xs font-medium text-slate-900 dark:text-slate-100 shadow-lg"
-        >
-          <div className="flex items-center gap-2.5">
-            {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
-            {toast.type === 'error' && <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />}
-            {toast.type === 'info' && <Info className="w-4 h-4 text-blue-600 shrink-0" />}
-            <span>{toast.text}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => dismissToast(toast.id)}
-            aria-label="Dismiss"
-            className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+      <AnimatePresence initial={false}>
+        {toasts.map((toast) => (
+          <motion.div
+            key={toast.id}
+            layout
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.96 }}
+            transition={{ duration: 0.2, ease: MOTION_EASE }}
+            role="status"
+            className="pointer-events-auto flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 text-xs font-medium text-slate-900 dark:text-slate-100 shadow-lg"
           >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      ))}
+            <div className="flex items-center gap-2.5">
+              {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
+              {toast.type === 'error' && <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />}
+              {toast.type === 'info' && <Info className="w-4 h-4 text-blue-600 shrink-0" />}
+              <span>{toast.text}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => dismissToast(toast.id)}
+              aria-label="Dismiss"
+              className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </motion.div>
+        ))}
+      </AnimatePresence>
     </div>
   );
 };

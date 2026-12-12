@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { ArrowRight, Box, Eye } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { InquiryForm } from '../components/forms/InquiryForm';
+import { RevealOnScroll, SpotlightCard, StaggerGroup, StaggerItem } from '../components/motion';
 import {
   Breadcrumb,
   Card,
@@ -29,7 +30,7 @@ export const IndustriesPage: React.FC = () => {
       <Breadcrumb items={[{ label: t.nav.home, onClick: () => navigate('home') }, { label: t.nav.industries }]} />
       <SectionHeading title={t.sections.industriesTitle} subtitle={t.sections.industriesSubtitle} />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <StaggerGroup immediate staggerDelay={0.05} className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {industries.map((ind, idx) => {
           const mappedService =
             ind.recommendedModel === 'villa'
@@ -39,47 +40,51 @@ export const IndustriesPage: React.FC = () => {
                 : 'AR for E-Commerce';
 
           return (
-            <Card key={ind.slug} padding="lg" className="flex flex-col justify-between gap-6">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="text-xs font-mono text-blue-600 dark:text-blue-400">0{idx + 1}</div>
-                  <StatusLabel label={ind.recommendedModel.toUpperCase()} tone="info" />
+            <StaggerItem key={ind.slug}>
+              <SpotlightCard className="h-full p-6 sm:p-8">
+                <div className="h-full flex flex-col justify-between gap-6">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="text-xs font-mono text-blue-600 dark:text-blue-400">0{idx + 1}</div>
+                      <StatusLabel label={ind.recommendedModel.toUpperCase()} tone="info" />
+                    </div>
+                    <h2 className="text-xl font-bold text-slate-900 dark:text-white">{ind.name[locale]}</h2>
+                    <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{ind.focus[locale]}</p>
+                    <div className="pt-2 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                      {ind.deliverables.map((d, i) => (
+                        <div key={i}>• {d[locale]}</div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <PrimaryButton
+                      type="button"
+                      size="sm"
+                      onClick={() => navigate('studio', null, { model: ind.recommendedModel })}
+                    >
+                      <Box className="w-3.5 h-3.5" />
+                      <span>{locale === 'ar' ? 'معاينة النموذج التفاعلي' : 'Open Interactive Demo'}</span>
+                    </PrimaryButton>
+                    <SecondaryButton
+                      type="button"
+                      size="sm"
+                      onClick={() =>
+                        navigate('contact', null, {
+                          inquiryService: mappedService,
+                          inquiryNotes: `Industry inquiry: ${ind.name.en} (recommended demo preset: ${ind.recommendedModel}).`,
+                        })
+                      }
+                    >
+                      <span>{locale === 'ar' ? 'طلب عرض فني' : 'Request Proposal'}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </SecondaryButton>
+                  </div>
                 </div>
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white">{ind.name[locale]}</h2>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{ind.focus[locale]}</p>
-                <div className="pt-2 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-                  {ind.deliverables.map((d, i) => (
-                    <div key={i}>• {d[locale]}</div>
-                  ))}
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <PrimaryButton
-                  type="button"
-                  size="sm"
-                  onClick={() => navigate('studio', null, { model: ind.recommendedModel })}
-                >
-                  <Box className="w-3.5 h-3.5" />
-                  <span>{locale === 'ar' ? 'معاينة النموذج التفاعلي' : 'Open Interactive Demo'}</span>
-                </PrimaryButton>
-                <SecondaryButton
-                  type="button"
-                  size="sm"
-                  onClick={() =>
-                    navigate('contact', null, {
-                      inquiryService: mappedService,
-                      inquiryNotes: `Industry inquiry: ${ind.name.en} (recommended demo preset: ${ind.recommendedModel}).`,
-                    })
-                  }
-                >
-                  <span>{locale === 'ar' ? 'طلب عرض فني' : 'Request Proposal'}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </SecondaryButton>
-              </div>
-            </Card>
+              </SpotlightCard>
+            </StaggerItem>
           );
         })}
-      </div>
+      </StaggerGroup>
     </div>
   );
 };
@@ -150,45 +155,50 @@ export const CaseStudiesPage: React.FC = () => {
           }}
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <StaggerGroup immediate staggerDelay={0.05} className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {filteredStudies.map((cs) => (
-            <article
-              key={cs.id}
-              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col justify-between"
-            >
-              <div>
-                <div className="h-52 overflow-hidden">
-                  <ResilientImage src={cs.imageUrl} alt={cs.title[locale]} className="w-full h-full object-cover" />
-                </div>
-                <div className="p-6 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs text-slate-500 dark:text-slate-400">{cs.industry[locale]}</span>
-                    <StatusLabel label={cs.modelId.toUpperCase()} tone="info" />
+            <StaggerItem key={cs.id}>
+              <SpotlightCard className="h-full">
+                <article className="h-full flex flex-col justify-between">
+                  <div>
+                    <div className="h-52 overflow-hidden">
+                      <ResilientImage
+                        src={cs.imageUrl}
+                        alt={cs.title[locale]}
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                      />
+                    </div>
+                    <div className="p-6 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">{cs.industry[locale]}</span>
+                        <StatusLabel label={cs.modelId.toUpperCase()} tone="info" />
+                      </div>
+                      <h2 className="text-lg font-bold text-slate-900 dark:text-white">{cs.title[locale]}</h2>
+                      <p className="text-sm text-slate-600 dark:text-slate-400">{cs.challenge[locale]}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 pt-1">{cs.outcomeNote[locale]}</p>
+                    </div>
                   </div>
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">{cs.title[locale]}</h2>
-                  <p className="text-sm text-slate-600 dark:text-slate-400">{cs.challenge[locale]}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 pt-1">{cs.outcomeNote[locale]}</p>
-                </div>
-              </div>
-              <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
-                <div className="text-[11px] font-mono text-slate-500">{cs.technologies.join(' · ')}</div>
-                <div className="flex items-center justify-between gap-2">
-                  <SecondaryButton type="button" size="sm" onClick={() => setInspectStudy(cs)}>
-                    <Eye className="w-3.5 h-3.5" />
-                    <span>{locale === 'ar' ? 'معاينة 3D' : 'Inspect 3D'}</span>
-                  </SecondaryButton>
-                  <PrimaryButton
-                    type="button"
-                    size="sm"
-                    onClick={() => navigate('studio', null, { model: cs.modelId })}
-                  >
-                    <span>{locale === 'ar' ? 'فتح الاستوديو' : 'Open Studio'}</span>
-                  </PrimaryButton>
-                </div>
-              </div>
-            </article>
+                  <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                    <div className="text-[11px] font-mono text-slate-500">{cs.technologies.join(' · ')}</div>
+                    <div className="flex items-center justify-between gap-2">
+                      <SecondaryButton type="button" size="sm" onClick={() => setInspectStudy(cs)}>
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>{locale === 'ar' ? 'معاينة 3D' : 'Inspect 3D'}</span>
+                      </SecondaryButton>
+                      <PrimaryButton
+                        type="button"
+                        size="sm"
+                        onClick={() => navigate('studio', null, { model: cs.modelId })}
+                      >
+                        <span>{locale === 'ar' ? 'فتح الاستوديو' : 'Open Studio'}</span>
+                      </PrimaryButton>
+                    </div>
+                  </div>
+                </article>
+              </SpotlightCard>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
       )}
 
       {/* Quick 3D Inspect Modal */}
@@ -247,33 +257,37 @@ export const AboutPage: React.FC = () => {
       <Breadcrumb items={[{ label: t.nav.home, onClick: () => navigate('home') }, { label: t.nav.about }]} />
       <SectionHeading title={t.sections.storyTitle} subtitle={t.sections.storySubtitle} />
 
-      <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 h-72">
+      <RevealOnScroll immediate y={12} className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 h-72">
         <ResilientImage
           src="/src/assets/images/hero_virtual_showroom_1797070562361.jpg"
           alt="StepInside Virtual Showroom"
           className="w-full h-full object-cover"
         />
-      </div>
+      </RevealOnScroll>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="space-y-3">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">
-            {locale === 'ar' ? 'الحقائق المؤسسية الموثقة' : 'Verified Company Profile'}
-          </h3>
-          <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
-            <li>• {locale === 'ar' ? 'المؤسس: حسام سامي' : 'Founder: Hossam Sami'}</li>
-            <li>• {locale === 'ar' ? 'سنة التأسيس: 2021 — الإسكندرية، مصر' : 'Founded: 2021 — Alexandria, Egypt'}</li>
-            <li>• {locale === 'ar' ? 'الحاضنات: TIEC StartIT و Cinematech' : 'Incubators: TIEC StartIT & Cinematech Incubator'}</li>
-            <li>• {locale === 'ar' ? 'البريد الرسمي: info@stepinside.me' : 'Official Email: info@stepinside.me'}</li>
-            <li>• {locale === 'ar' ? 'الدعم التقني: technicalsupport@stepinside.me' : 'Support: technicalsupport@stepinside.me'}</li>
-          </ul>
-        </Card>
+      <StaggerGroup immediate className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <StaggerItem>
+          <SpotlightCard className="h-full p-6 space-y-3">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              {locale === 'ar' ? 'الحقائق المؤسسية الموثقة' : 'Verified Company Profile'}
+            </h3>
+            <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+              <li>• {locale === 'ar' ? 'المؤسس: حسام سامي' : 'Founder: Hossam Sami'}</li>
+              <li>• {locale === 'ar' ? 'سنة التأسيس: 2021 — الإسكندرية، مصر' : 'Founded: 2021 — Alexandria, Egypt'}</li>
+              <li>• {locale === 'ar' ? 'الحاضنات: TIEC StartIT و Cinematech' : 'Incubators: TIEC StartIT & Cinematech Incubator'}</li>
+              <li>• {locale === 'ar' ? 'البريد الرسمي: info@stepinside.me' : 'Official Email: info@stepinside.me'}</li>
+              <li>• {locale === 'ar' ? 'الدعم التقني: technicalsupport@stepinside.me' : 'Support: technicalsupport@stepinside.me'}</li>
+            </ul>
+          </SpotlightCard>
+        </StaggerItem>
 
-        <Card className="space-y-3">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">{t.sections.sharkTankTitle}</h3>
-          <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{t.sections.sharkTankBody}</p>
-        </Card>
-      </div>
+        <StaggerItem>
+          <SpotlightCard className="h-full p-6 space-y-3">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">{t.sections.sharkTankTitle}</h3>
+            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{t.sections.sharkTankBody}</p>
+          </SpotlightCard>
+        </StaggerItem>
+      </StaggerGroup>
     </div>
   );
 };
@@ -285,10 +299,10 @@ export const ContactPage: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
       <Breadcrumb items={[{ label: t.nav.home, onClick: () => navigate('home') }, { label: t.nav.contact }]} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <RevealOnScroll immediate className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <div className="lg:col-span-5 space-y-6">
           <SectionHeading title={t.sections.contactTitle} subtitle={t.sections.contactSubtitle} />
-          <Card className="space-y-4 text-sm">
+          <SpotlightCard className="p-6 space-y-4 text-sm">
             <div>
               <div className="text-xs text-slate-500">{locale === 'ar' ? 'المقر الرئيسي' : 'Headquarters'}</div>
               <div className="font-semibold text-slate-900 dark:text-white">
@@ -307,13 +321,13 @@ export const ContactPage: React.FC = () => {
                 {bootstrap?.cms.supportEmail || 'technicalsupport@stepinside.me'}
               </a>
             </div>
-          </Card>
+          </SpotlightCard>
         </div>
 
         <Card padding="lg" className="lg:col-span-7">
           <InquiryForm />
         </Card>
-      </div>
+      </RevealOnScroll>
     </div>
   );
 };

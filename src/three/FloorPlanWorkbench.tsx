@@ -2,13 +2,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Download, Eye, Layers, RotateCcw } from 'lucide-react';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { Camera, Download, Eye, FileBox, Layers, RotateCcw } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import {
   Card,
   FileDropzone,
   PrimaryButton,
   RangeSlider,
+  SecondaryButton,
   SegmentedControl,
   Switch,
 } from '../components/ui';
@@ -23,16 +25,19 @@ export const FloorPlanWorkbench: React.FC = () => {
 
   const [preset, setPreset] = useState<BlueprintPreset>('apartment');
   const [wallHeight, setWallHeight] = useState<number>(1.0);
+  const [sunAzimuth, setSunAzimuth] = useState<number>(40);
   const [showStaging, setShowStaging] = useState<boolean>(true);
   const [cameraMode, setCameraMode] = useState<'3d' | '2d'>('3d');
   const [uploadedPreview, setUploadedPreview] = useState<string | null>(null);
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
   const [isConverting, setIsConverting] = useState<boolean>(false);
 
-  const stateRef = useRef({ preset, wallHeight, showStaging, cameraMode, resolvedTheme });
-  stateRef.current = { preset, wallHeight, showStaging, cameraMode, resolvedTheme };
+  const stateRef = useRef({ preset, wallHeight, sunAzimuth, showStaging, cameraMode, resolvedTheme });
+  stateRef.current = { preset, wallHeight, sunAzimuth, showStaging, cameraMode, resolvedTheme };
 
   const requestRenderRef = useRef<() => void>(() => {});
+  const capturePngRef = useRef<() => void>(() => {});
+  const exportGlbRef = useRef<() => void>(() => {});
   const cameraModeRef = useRef<'3d' | '2d'>('3d');
 
   useEffect(() => {
@@ -149,7 +154,11 @@ export const FloorPlanWorkbench: React.FC = () => {
         const delta = Math.min((now - lastTime) / 1000, 0.1);
         lastTime = now;
 
-        const { preset: p, wallHeight: wh, showStaging: st, cameraMode: cm, resolvedTheme: th } = stateRef.current;
+        const { preset: p, wallHeight: wh, sunAzimuth: az, showStaging: st, cameraMode: cm, resolvedTheme: th } =
+          stateRef.current;
+
+        const azRad = (az * Math.PI) / 180;
+        sun.position.set(Math.cos(azRad) * 5.2, 6.8, Math.sin(azRad) * 5.2);
 
         if (p !== activePreset) {
           activePreset = p;
@@ -205,6 +214,37 @@ export const FloorPlanWorkbench: React.FC = () => {
     };
 
     requestRenderRef.current = requestRender;
+    capturePngRef.current = () => {
+      controls.update();
+      renderer.render(scene, camera);
+      const link = document.createElement('a');
+      link.href = renderer.domElement.toDataURL('image/png');
+      link.download = `stepinside-${stateRef.current.preset}-floorplan.png`;
+      link.click();
+      pushToast('success', locale === 'ar' ? 'تم حفظ صورة المخطط ثلاثي الأبعاد' : 'Saved floor plan PNG render');
+    };
+    exportGlbRef.current = () => {
+      const exporter = new GLTFExporter();
+      exporter.parse(
+        built.root,
+        (result) => {
+          if (result instanceof ArrayBuffer) {
+            const blob = new Blob([result], { type: 'model/gltf-binary' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `stepinside-${stateRef.current.preset}.glb`;
+            a.click();
+            URL.revokeObjectURL(url);
+            pushToast('success', locale === 'ar' ? 'تم تصدير ملف GLB المعماري' : 'Exported binary .GLB architectural model');
+          }
+        },
+        () => {
+          pushToast('error', locale === 'ar' ? 'فشل تصدير ملف GLB' : 'Failed to export GLB');
+        },
+        { binary: true }
+      );
+    };
     controls.addEventListener('start', () => {
       targetCamPos = null;
       requestRender();
@@ -242,7 +282,7 @@ export const FloorPlanWorkbench: React.FC = () => {
 
   useEffect(() => {
     requestRenderRef.current();
-  }, [preset, wallHeight, showStaging, cameraMode, resolvedTheme]);
+  }, [preset, wallHeight, sunAzimuth, showStaging, cameraMode, resolvedTheme]);
 
   const handleBlueprintFile = (file: File) => {
     setUploadedFileName(file.name);
@@ -353,7 +393,7 @@ export const FloorPlanWorkbench: React.FC = () => {
             )}
           </div>
 
-          {/* Wall Height Extrusion Slider */}
+          {/* Wall Height Extrusion & Daylight Azimuth */}
           <RangeSlider
             id="wall-height-range"
             label={t.studio2d3d.wallHeight}
@@ -363,6 +403,17 @@ export const FloorPlanWorkbench: React.FC = () => {
             step={0.05}
             formatValue={(v) => `${(v * 2.8).toFixed(2)} m`}
             onChange={setWallHeight}
+          />
+
+          <RangeSlider
+            id="sun-azimuth-range"
+            label={locale === 'ar' ? 'زاوية ضوء الشمس' : 'Daylight Azimuth'}
+            value={sunAzimuth}
+            min={0}
+            max={360}
+            step={15}
+            formatValue={(v) => `${v}°`}
+            onChange={setSunAzimuth}
           />
 
           {/* Virtual Staging Toggle & View Switch */}
@@ -403,10 +454,22 @@ export const FloorPlanWorkbench: React.FC = () => {
           </div>
         </div>
 
-        <PrimaryButton type="button" size="sm" onClick={handleExportSpec} className="w-full py-2.5">
-          <Download className="w-4 h-4" />
-          <span>{t.studio2d3d.exportSpec}</span>
-        </PrimaryButton>
+        <div className="space-y-2">
+          <PrimaryButton type="button" size="sm" onClick={() => exportGlbRef.current()} className="w-full py-2.5">
+            <FileBox className="w-4 h-4" />
+            <span>{locale === 'ar' ? 'تصدير نموذج .GLB' : 'Export .GLB Model'}</span>
+          </PrimaryButton>
+          <div className="grid grid-cols-2 gap-2">
+            <SecondaryButton type="button" size="sm" onClick={() => capturePngRef.current()}>
+              <Camera className="w-3.5 h-3.5" />
+              <span>{locale === 'ar' ? 'صورة PNG' : 'PNG Render'}</span>
+            </SecondaryButton>
+            <SecondaryButton type="button" size="sm" onClick={handleExportSpec}>
+              <Download className="w-3.5 h-3.5" />
+              <span>{locale === 'ar' ? 'مواصفات JSON' : 'glTF Spec'}</span>
+            </SecondaryButton>
+          </div>
+        </div>
       </Card>
 
       {/* Right / Live 3D Extrusion Canvas */}
