@@ -23,7 +23,7 @@ export const WorkspaceToolbar: React.FC = () => {
           >
             <Search className="w-3.5 h-3.5 text-slate-500" />
             <span>{t.global.searchTrigger}</span>
-            <span className="font-mono text-[10px] text-slate-500 hidden sm:inline">⌘K</span>
+            <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400 hidden sm:inline">⌘K</span>
           </button>
 
           <SegmentedControl

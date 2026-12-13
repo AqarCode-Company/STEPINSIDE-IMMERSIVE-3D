@@ -320,7 +320,7 @@ export const HomePage: React.FC = () => {
                     </div>
                   </div>
                   <div className="px-6 pb-6 pt-2 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 text-xs">
-                    <span className="text-slate-500 truncate">{cs.technologies.slice(0, 2).join(' · ')}</span>
+                    <span className="text-slate-500 dark:text-slate-400 truncate">{cs.technologies.slice(0, 2).join(' · ')}</span>
                     <button
                       type="button"
                       onClick={() => navigate('studio')}
