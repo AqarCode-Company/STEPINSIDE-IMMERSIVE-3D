@@ -117,7 +117,7 @@ Keep Three.js rendering and heavy workbench modules isolated so they remain lazy
 - Split `server/store.ts` into repository/service boundaries while the database migration is underway.
 - Move duplicated API types and Zod schemas into one contract package.
 - Introduce typed frontend API clients and eliminate direct ad-hoc fetches from large components.
-- Add lint/build/test CI and document the release process.
+- Add TypeScript validation, production-build, and automated-test CI checks; document the release process.
 
 ### Phase 2 — Extract workspaces
 
