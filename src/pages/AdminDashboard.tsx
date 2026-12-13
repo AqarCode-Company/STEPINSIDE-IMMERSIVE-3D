@@ -11,7 +11,9 @@ import {
   MoreHorizontal,
   Plus,
   RefreshCw,
+  LogOut,
   Settings,
+  ShieldCheck,
   Users,
 } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
@@ -36,12 +38,15 @@ import {
   Textarea,
   TextInput,
 } from '../components/ui';
+import { AdminAuthGate } from '../components/admin/AdminAuthGate';
+import { TeamPanel } from '../components/admin/TeamPanel';
 import type {
-  AdminRole,
   AnalyticsSummary,
   LeadRecord,
   LeadStatus,
   Model3DAsset,
+  Permission,
+  Role,
   ProjectRecord,
   ProjectStatus,
   QuotationRecord,
@@ -49,24 +54,76 @@ import type {
 
 const ModelViewer = lazy(() => import('../three/ModelViewer').then((m) => ({ default: m.ModelViewer })));
 
-type AdminTab = 'overview' | 'crm' | 'projects' | 'quotations' | 'assets' | 'cms' | 'analytics';
+type AdminTab = 'overview' | 'crm' | 'projects' | 'quotations' | 'assets' | 'cms' | 'analytics' | 'team';
 
-const ROLE_PERMISSIONS: Record<AdminRole, AdminTab[]> = {
-  'Super Admin': ['overview', 'crm', 'projects', 'quotations', 'assets', 'cms', 'analytics'],
-  'Sales Manager': ['overview', 'crm', 'quotations', 'analytics'],
-  'Project Manager': ['overview', 'projects', 'assets'],
-  'Content Editor': ['overview', 'cms'],
-  'Media Manager': ['overview', 'assets'],
-  Analyst: ['overview', 'analytics'],
+/**
+ * Each console tab maps to the server permission that guards its API calls.
+ * Hiding a tab is a convenience only: the API refuses the request either way.
+ */
+const TAB_PERMISSIONS: Record<Exclude<AdminTab, 'overview'>, Permission> = {
+  crm: 'leads:read',
+  projects: 'projects:read',
+  quotations: 'quotations:read',
+  assets: 'models:read',
+  cms: 'cms:write',
+  analytics: 'analytics:read',
+  team: 'users:manage',
+};
+
+const ROLE_LABELS: Record<Role, string> = {
+  OWNER: 'Owner',
+  ADMIN: 'Administrator',
+  SALES: 'Sales',
+  PROJECT: 'Project manager',
+  CONTENT: 'Content editor',
+  MEDIA: 'Media manager',
+  ANALYST: 'Analyst',
 };
 
 const LEAD_STATUSES: LeadStatus[] = ['NEW', 'CONTACTED', 'QUALIFIED', 'PROPOSAL', 'NEGOTIATION', 'WON', 'LOST'];
 const PROJECT_STATUSES: ProjectStatus[] = ['DISCOVERY', 'MODELING', 'REVIEW', 'STAGING', 'LIVE'];
 
 export const AdminDashboard: React.FC = () => {
-  const { locale, adminRole, setAdminRole, navigate, bootstrap, refreshBootstrap, pushToast, t } = useApp();
+  const { authReady, auth } = useApp();
 
-  const allowedTabs = ROLE_PERMISSIONS[adminRole];
+  if (!authReady) {
+    return (
+      <div className="max-w-7xl mx-auto p-8">
+        <SkeletonBlock className="h-[520px]" />
+      </div>
+    );
+  }
+  if (!auth) return <AdminAuthGate />;
+  return <AdminConsole />;
+};
+
+const AdminConsole: React.FC = () => {
+  const {
+    locale,
+    auth,
+    logout,
+    hasPermission,
+    navigate,
+    bootstrap,
+    refreshBootstrap,
+    pushToast,
+    t,
+  } = useApp();
+
+  const allowedTabs = useMemo<AdminTab[]>(() => {
+    const tabs: AdminTab[] = [];
+    const canSeeOverview =
+      hasPermission('leads:read') ||
+      hasPermission('projects:read') ||
+      hasPermission('models:read') ||
+      hasPermission('analytics:read');
+    if (canSeeOverview) tabs.push('overview');
+    (Object.keys(TAB_PERMISSIONS) as Array<Exclude<AdminTab, 'overview'>>).forEach((tab) => {
+      if (hasPermission(TAB_PERMISSIONS[tab])) tabs.push(tab);
+    });
+    return tabs;
+  }, [hasPermission]);
+
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
 
   const [loading, setLoading] = useState(true);
@@ -143,9 +200,9 @@ export const AdminDashboard: React.FC = () => {
 
   useEffect(() => {
     if (!allowedTabs.includes(activeTab)) {
-      setActiveTab('overview');
+      setActiveTab(allowedTabs[0] ?? 'overview');
     }
-  }, [adminRole, activeTab, allowedTabs]);
+  }, [activeTab, allowedTabs]);
 
   const loadAllData = useCallback(async () => {
     setLoading(true);
@@ -416,6 +473,7 @@ export const AdminDashboard: React.FC = () => {
     { id: 'assets', label: locale === 'ar' ? 'أصول 3D' : '3D Assets', icon: <Box className="w-4 h-4" /> },
     { id: 'cms', label: locale === 'ar' ? 'إدارة المحتوى' : 'CMS', icon: <Settings className="w-4 h-4" /> },
     { id: 'analytics', label: locale === 'ar' ? 'التحليلات' : 'Analytics', icon: <BarChart3 className="w-4 h-4" /> },
+    { id: 'team', label: locale === 'ar' ? 'الفريق والصلاحيات' : 'Team & Access', icon: <ShieldCheck className="w-4 h-4" /> },
   ];
 
   return (
@@ -429,20 +487,21 @@ export const AdminDashboard: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="text-xs font-medium text-slate-500">RBAC Role</span>
-          <Select
-            id="rbac-role"
+          <div className="text-end">
+            <p className="text-sm font-semibold text-slate-900 dark:text-white">{auth?.fullName}</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              {auth ? ROLE_LABELS[auth.role] : ''} · {auth?.email}
+            </p>
+          </div>
+          <SecondaryButton
             size="sm"
-            align="end"
-            ariaLabel="RBAC Role"
-            className="w-44"
-            value={adminRole}
-            onChange={(role) => setAdminRole(role as AdminRole)}
-            options={(Object.keys(ROLE_PERMISSIONS) as AdminRole[]).map((role) => ({
-              value: role,
-              label: role,
-            }))}
-          />
+            onClick={() => {
+              void logout();
+            }}
+          >
+            <LogOut className="w-4 h-4" />
+            {locale === 'ar' ? 'خروج' : 'Sign out'}
+          </SecondaryButton>
         </div>
       </div>
 
@@ -488,13 +547,18 @@ export const AdminDashboard: React.FC = () => {
               {activeTab === 'overview' && (
                 <div className="space-y-6">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                    <StatCard label="Total Leads" value={leads.length} />
-                    <StatCard label="Active Projects" value={projects.length} />
-                    <StatCard label={`3D Assets (${storageMb} MB)`} value={models.length} />
-                    <StatCard label="Tracked Events" value={analytics?.totalEvents ?? 0} />
+                    {hasPermission('leads:read') && <StatCard label="Total Leads" value={leads.length} />}
+                    {hasPermission('projects:read') && <StatCard label="Active Projects" value={projects.length} />}
+                    {hasPermission('models:read') && (
+                      <StatCard label={`3D Assets (${storageMb} MB)`} value={models.length} />
+                    )}
+                    {hasPermission('analytics:read') && (
+                      <StatCard label="Tracked Events" value={analytics?.totalEvents ?? 0} />
+                    )}
                   </div>
 
                   {/* Service Interest Breakdown (Computed from real leads) */}
+                  {hasPermission('leads:read') && (
                   <Card className="space-y-4">
                     <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                       Service Interest Distribution (Live CRM)
@@ -516,6 +580,7 @@ export const AdminDashboard: React.FC = () => {
                       ))}
                     </div>
                   </Card>
+                  )}
                 </div>
               )}
 
@@ -1206,6 +1271,8 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                 </div>
               )}
+
+              {activeTab === 'team' && <TeamPanel />}
             </>
           )}
         </div>

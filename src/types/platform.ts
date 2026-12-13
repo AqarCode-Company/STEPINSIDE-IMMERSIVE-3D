@@ -32,13 +32,43 @@ export type ProjectStatus =
   | 'STAGING'
   | 'LIVE';
 
-export type AdminRole =
-  | 'Super Admin'
-  | 'Sales Manager'
-  | 'Project Manager'
-  | 'Content Editor'
-  | 'Media Manager'
-  | 'Analyst';
+/** Roles enforced by the server. The browser only displays them. */
+export type Role = 'OWNER' | 'ADMIN' | 'SALES' | 'PROJECT' | 'CONTENT' | 'MEDIA' | 'ANALYST';
+
+export type Permission =
+  | 'leads:read'
+  | 'leads:write'
+  | 'projects:read'
+  | 'projects:write'
+  | 'quotations:read'
+  | 'quotations:write'
+  | 'models:read'
+  | 'models:write'
+  | 'cms:write'
+  | 'analytics:read'
+  | 'users:manage'
+  | 'audit:read';
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  fullName: string;
+  role: Role;
+  isActive: boolean;
+  createdAt: string;
+  lastLoginAt?: string;
+  permissions: Permission[];
+}
+
+export interface AuditEntry {
+  id: string;
+  actorEmail?: string;
+  action: string;
+  entity: string;
+  entityId?: string;
+  ip?: string;
+  createdAt: string;
+}
 
 export interface BilingualText {
   en: string;
