@@ -43,12 +43,16 @@ export function securityHeaders(req: Request, res: Response, next: NextFunction)
   next();
 }
 
-export function attachAuth(req: Request, _res: Response, next: NextFunction): void {
+export async function attachAuth(req: Request, _res: Response, next: NextFunction): Promise<void> {
   const cookies = parseCookies(req.headers.cookie);
   const token = cookies[config.sessionCookieName];
-  const auth = resolveSession(token);
-  if (auth) req.auth = auth;
-  next();
+  try {
+    const auth = await resolveSession(token);
+    if (auth) req.auth = auth;
+    next();
+  } catch (error) {
+    next(error);
+  }
 }
 
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {

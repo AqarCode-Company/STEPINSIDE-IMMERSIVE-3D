@@ -1,8 +1,7 @@
 import { Router, type Request } from 'express';
 import { z } from 'zod';
-import { readStore, writeStore, type StoreSchema } from '../store.ts';
+import { getRepository } from '../data/index.ts';
 import { requirePermission } from '../auth/middleware.ts';
-import { recordAudit } from '../auth/service.ts';
 
 const ModelCreateSchema = z.object({
   name: z.string().min(2).max(160),
@@ -14,8 +13,8 @@ const ModelCreateSchema = z.object({
   compressionStatus: z.enum(['DRACO_OPTIMIZED', 'KTX2_READY', 'SOURCE_RAW']),
 });
 
-function audit(db: StoreSchema, req: Request, action: string, entityId?: string) {
-  recordAudit(db, {
+function audit(req: Request, action: string, entityId?: string) {
+  void getRepository().addAudit({
     ...(req.auth ? { actorId: req.auth.user.id, actorEmail: req.auth.user.email } : {}),
     action,
     entity: 'model',
@@ -25,57 +24,61 @@ function audit(db: StoreSchema, req: Request, action: string, entityId?: string)
 
 export const assetsRouter = Router();
 
-assetsRouter.get('/models', requirePermission('models:read'), (_req, res) => {
-  const db = readStore();
-  res.json({ models: db.models });
+assetsRouter.get('/models', requirePermission('models:read'), async (_req, res, next) => {
+  try {
+    res.json({ models: await getRepository().listModels() });
+  } catch (error) {
+    next(error);
+  }
 });
 
-assetsRouter.post('/models', requirePermission('models:write'), (req, res) => {
+assetsRouter.post('/models', requirePermission('models:write'), async (req, res, next) => {
   const parsed = ModelCreateSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid 3D asset payload' });
     return;
   }
-  const db = readStore();
-  const slug = parsed.data.name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
-  const model = {
-    id: `mdl-${Date.now()}`,
-    name: parsed.data.name,
-    slug: `${slug}-${Date.now().toString().slice(-4)}`,
-    category: parsed.data.category,
-    modelType: parsed.data.modelType,
-    format: parsed.data.format,
-    fileSizeKb: parsed.data.fileSizeKb,
-    polyCount: parsed.data.polyCount,
-    compressionStatus: parsed.data.compressionStatus,
-    version: '1.0.0',
-    status: 'REVIEW' as const,
-    updatedAt: new Date().toISOString(),
-  };
-  db.models.unshift(model);
-  audit(db, req, 'model.created', model.id);
-  writeStore(db);
-  res.status(201).json({ model });
+  try {
+    const slug = parsed.data.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    const model = await getRepository().createModel({
+      id: `mdl-${Date.now()}`,
+      name: parsed.data.name,
+      slug: `${slug}-${Date.now().toString().slice(-4)}`,
+      category: parsed.data.category,
+      modelType: parsed.data.modelType,
+      format: parsed.data.format,
+      fileSizeKb: parsed.data.fileSizeKb,
+      polyCount: parsed.data.polyCount,
+      compressionStatus: parsed.data.compressionStatus,
+      version: '1.0.0',
+      status: 'REVIEW',
+      updatedAt: new Date().toISOString(),
+    });
+    audit(req, 'model.created', model.id);
+    res.status(201).json({ model });
+  } catch (error) {
+    next(error);
+  }
 });
 
-assetsRouter.patch('/models/:id', requirePermission('models:write'), (req, res) => {
+assetsRouter.patch('/models/:id', requirePermission('models:write'), async (req, res, next) => {
   const status = z.enum(['PUBLISHED', 'REVIEW', 'DRAFT']).safeParse(req.body?.status);
   if (!status.success) {
     res.status(400).json({ error: 'Invalid model status' });
     return;
   }
-  const db = readStore();
-  const model = db.models.find((m) => m.id === req.params.id);
-  if (!model) {
-    res.status(404).json({ error: 'Model not found' });
-    return;
+  try {
+    const model = await getRepository().updateModelStatus(req.params.id, status.data);
+    if (!model) {
+      res.status(404).json({ error: 'Model not found' });
+      return;
+    }
+    audit(req, 'model.updated', model.id);
+    res.json({ model });
+  } catch (error) {
+    next(error);
   }
-  model.status = status.data;
-  model.updatedAt = new Date().toISOString();
-  audit(db, req, 'model.updated', model.id);
-  writeStore(db);
-  res.json({ model });
 });

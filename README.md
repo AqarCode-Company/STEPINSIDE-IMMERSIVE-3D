@@ -13,8 +13,8 @@ A bilingual (English / Arabic) web experience for interactive 3D product visuali
 | 3D / AR | Three.js, WebGL, browser AR capability detection |
 | HTTP server | Express 4; Bun production runtime; tsx for development |
 | Request validation | Zod |
-| Current persistence | File-backed JSON store at `data/stepinside-store.json` |
-| Database design | PostgreSQL Prisma schema at `prisma/schema.prisma` (not wired into runtime yet) |
+| Persistence | PostgreSQL through Prisma (`prisma/schema.prisma` + `prisma/migrations/`) whenever `DATABASE_URL` is set; the JSON store at `data/stepinside-store.json` remains only as a local development fallback |
+| Console auth | Server-side sessions, seven roles, twelve permissions, emailed password recovery |
 | Package manager | Bun (the repository includes `bun.lock`) |
 
 ## Quick start
@@ -95,11 +95,15 @@ The Integrations page currently provides embed examples and setup guidance for S
 
 ## Before launch
 
-1. Implement real authentication and server-side authorization for all admin APIs.
-2. Replace the JSON file store with managed PostgreSQL and connect Prisma migrations/client.
-3. Remove sample CRM and test analytics records from production seed data.
-4. Implement secure 3D / attachment uploads and object storage.
-5. Add lead notification delivery, rate limiting, error monitoring, backups, and operational logging.
-6. Verify production domain, SEO metadata, privacy/consent behavior, and the actual integrations to be offered.
+Done: server-side authentication and RBAC on every admin API; PostgreSQL with
+Prisma migrations and a public-content-only seed; rate limiting, request IDs,
+audit logging and security headers.
+
+Still open: 3D asset uploads to object storage, lead-notification email,
+error monitoring and backups, and verification of the vendor connectors on the
+Integrations page.
+
+Deployment instructions and the environment variable list are in
+[docs/deployment/vercel-postgres.md](docs/deployment/vercel-postgres.md).
 
 See [Production Readiness & Owner Go-Live Checklist](docs/deployment/production-readiness-audit.md).

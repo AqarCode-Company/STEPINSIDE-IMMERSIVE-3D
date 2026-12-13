@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { readStore, writeStore } from '../store.ts';
+import { getRepository } from '../data/index.ts';
 import { rateLimit } from '../rate-limit.ts';
 import type { LeadStatus } from '../../src/types/platform.ts';
 
@@ -44,25 +44,21 @@ publicRouter.get('/health', (_req, res) => {
 });
 
 // Public bootstrap payload: published content only. No CRM or internal records.
-publicRouter.get('/bootstrap', (_req, res) => {
-  const db = readStore();
-  res.json({
-    solutions: db.solutions,
-    industries: db.industries,
-    caseStudies: db.caseStudies.filter((c) => c.status === 'PUBLISHED'),
-    models: db.models.filter((m) => m.status === 'PUBLISHED'),
-    faqs: db.faqs,
-    cms: db.cms,
-  });
+publicRouter.get('/bootstrap', async (_req, res, next) => {
+  try {
+    res.json(await getRepository().getBootstrap());
+  } catch (error) {
+    next(error);
+  }
 });
 
-publicRouter.post('/leads', leadLimiter, (req, res) => {
+publicRouter.post('/leads', leadLimiter, async (req, res, next) => {
   const parsed = LeadSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Validation failed', details: parsed.error.flatten() });
     return;
   }
-  const db = readStore();
+  const repo = getRepository();
   const d = parsed.data;
   const score =
     (d.budgetRange ? 20 : 10) +
@@ -92,58 +88,45 @@ publicRouter.post('/leads', leadLimiter, (req, res) => {
     notes: [],
     createdAt: new Date().toISOString(),
   };
-  db.leads.unshift(newLead);
-  db.analyticsEvents.unshift({
-    id: `evt-${Date.now()}`,
-    eventName: 'lead_submitted',
-    route: '/contact',
-    locale: 'en',
-    deviceType: 'desktop',
-    metadata: { service: d.serviceOfInterest, country: d.country },
-    createdAt: new Date().toISOString(),
-  });
-  writeStore(db);
-  res.status(201).json({ lead: { id: newLead.id, status: newLead.status } });
+  try {
+    await repo.createLead(newLead);
+    await repo.recordEvent({
+      eventName: 'lead_submitted',
+      route: '/contact',
+      locale: 'en',
+      deviceType: 'desktop',
+      metadata: { service: d.serviceOfInterest, country: d.country },
+    });
+    res.status(201).json({ lead: { id: newLead.id, status: newLead.status } });
+  } catch (error) {
+    next(error);
+  }
 });
 
-publicRouter.post('/newsletter', newsletterLimiter, (req, res) => {
+publicRouter.post('/newsletter', newsletterLimiter, async (req, res, next) => {
   const parsed = NewsletterSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Valid email is required' });
     return;
   }
-  const db = readStore();
-  if (!db.newsletter.some((n) => n.email.toLowerCase() === parsed.data.email.toLowerCase())) {
-    db.newsletter.push({
-      id: `news-${Date.now()}`,
-      email: parsed.data.email,
-      locale: parsed.data.locale,
-      createdAt: new Date().toISOString(),
-    });
-    writeStore(db);
+  try {
+    await getRepository().addNewsletter(parsed.data.email, parsed.data.locale);
+    res.status(201).json({ ok: true });
+  } catch (error) {
+    next(error);
   }
-  res.status(201).json({ ok: true });
 });
 
-publicRouter.post('/analytics/events', analyticsLimiter, (req, res) => {
+publicRouter.post('/analytics/events', analyticsLimiter, async (req, res, next) => {
   const parsed = EventSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid event payload' });
     return;
   }
-  const db = readStore();
-  db.analyticsEvents.unshift({
-    id: `evt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    eventName: parsed.data.eventName,
-    route: parsed.data.route,
-    locale: parsed.data.locale,
-    deviceType: parsed.data.deviceType,
-    metadata: parsed.data.metadata,
-    createdAt: new Date().toISOString(),
-  });
-  if (db.analyticsEvents.length > 500) {
-    db.analyticsEvents = db.analyticsEvents.slice(0, 500);
+  try {
+    await getRepository().recordEvent(parsed.data);
+    res.status(201).json({ ok: true });
+  } catch (error) {
+    next(error);
   }
-  writeStore(db);
-  res.status(201).json({ ok: true });
 });

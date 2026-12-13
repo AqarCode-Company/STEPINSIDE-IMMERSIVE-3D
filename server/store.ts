@@ -101,6 +101,7 @@ export interface StoreSchema {
   loginAttempts: LoginAttemptRecord[];
   setupTokenHash?: string;
   setupTokenExpiresAt?: string;
+  settings: Record<string, unknown>;
 }
 
 const DATA_DIR = process.env.STEPINSIDE_DATA_DIR
@@ -674,6 +675,7 @@ const INITIAL_STORE: StoreSchema = {
   passwordResetTokens: [],
   auditLogs: [],
   loginAttempts: [],
+  settings: {},
 };
 
 function ensureStore(): StoreSchema {
@@ -697,6 +699,7 @@ function ensureStore(): StoreSchema {
       passwordResetTokens: parsed.passwordResetTokens ?? [],
       auditLogs: parsed.auditLogs ?? [],
       loginAttempts: parsed.loginAttempts ?? [],
+      settings: parsed.settings ?? {},
     };
   } catch (error) {
     // Never overwrite an unreadable store with demo data: that can destroy real

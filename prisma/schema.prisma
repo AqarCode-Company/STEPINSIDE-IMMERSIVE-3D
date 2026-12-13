@@ -1,13 +1,33 @@
-// StepInside — Normalized PostgreSQL Schema Specification (Phase 10)
-// Ready for Prisma Migrate on PostgreSQL 16+
+// StepInside — production data model (PostgreSQL 16+).
+//
+// Two zones, deliberately separate:
+//   * public content  — solutions, industries, case studies, FAQs, CMS copy.
+//     Readable by the public bootstrap endpoint, writable only with cms:write.
+//   * business data   — users, sessions, leads, projects, quotations, 3D assets,
+//     analytics, newsletter. Never exposed by a public endpoint.
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // "native" for local and Bun, plus the Amazon Linux target used by Vercel's
+  // Node.js serverless runtime.
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Unpooled connection used by `prisma migrate` (Neon: the host without -pooler).
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  SALES
+  PROJECT
+  CONTENT
+  MEDIA
+  ANALYST
 }
 
 enum LeadStatus {
@@ -26,7 +46,6 @@ enum ProjectStatus {
   REVIEW
   STAGING
   LIVE
-  ARCHIVED
 }
 
 enum PublishStatus {
@@ -35,205 +54,177 @@ enum PublishStatus {
   PUBLISHED
 }
 
+enum ModelFormat {
+  GLB
+  GLTF
+  USDZ
+}
+
+enum CompressionStatus {
+  DRACO_OPTIMIZED
+  KTX2_READY
+  SOURCE_RAW
+}
+
+enum QuotationStatus {
+  DRAFT
+  SENT
+  APPROVED
+}
+
 model User {
-  id           String           @id @default(cuid())
-  email        String           @unique
-  passwordHash String
-  fullName     String
-  avatarUrl    String?
-  isActive     Boolean          @default(true)
-  deletedAt    DateTime?
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
-  roles        UserRole[]
-  assignments  LeadAssignment[]
-  activities   LeadActivity[]
-  projects     ProjectMember[]
-  auditLogs    AuditLog[]
-  notifications Notification[]
+  id                String          @id @default(cuid())
+  email             String          @unique
+  fullName          String
+  passwordHash      String
+  role              Role            @default(SALES)
+  isActive          Boolean         @default(true)
+  lastLoginAt       DateTime?
+  passwordChangedAt DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  sessions          Session[]
+  passwordResets    PasswordReset[]
+  auditLogs         AuditLog[]
+
+  @@index([role])
 }
 
-model Role {
-  id          String           @id @default(cuid())
-  name        String           @unique
-  description String?
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
-  users       UserRole[]
-  permissions RolePermission[]
+model Session {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  lastSeenAt DateTime @default(now())
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
-model Permission {
-  id          String           @id @default(cuid())
-  key         String           @unique
-  description String?
-  roles       RolePermission[]
-}
-
-model UserRole {
-  userId    String
-  roleId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  role      Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
-  assignedAt DateTime @default(now())
-
-  @@id([userId, roleId])
-}
-
-model RolePermission {
-  roleId       String
-  permissionId String
-  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
-  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
-
-  @@id([roleId, permissionId])
-}
-
-model Organization {
+model PasswordReset {
   id        String    @id @default(cuid())
-  name      String
-  country   String?
-  industry  String?
-  website   String?
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
   createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  contacts  Contact[]
-  leads     Lead[]
-  projects  Project[]
+
+  @@index([userId])
 }
 
-model Contact {
-  id             String        @id @default(cuid())
-  organizationId String?
-  organization   Organization? @relation(fields: [organizationId], references: [id])
-  fullName       String
-  email          String
-  phone          String?
-  jobTitle       String?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-  leads          Lead[]
-
-  @@index([email])
+/// Failed sign-in counters, keyed by "email:<address>".
+model LoginAttempt {
+  key     String   @id
+  count   Int      @default(0)
+  firstAt DateTime @default(now())
+  lastAt  DateTime @default(now())
 }
 
-model LeadSource {
-  id    String @id @default(cuid())
-  name  String @unique
-  leads Lead[]
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorEmail String?
+  action     String
+  entity     String
+  entityId   String?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entity, createdAt])
 }
 
 model Lead {
-  id                String           @id @default(cuid())
-  contactId         String
-  contact           Contact          @relation(fields: [contactId], references: [id])
-  organizationId    String?
-  organization      Organization?    @relation(fields: [organizationId], references: [id])
-  sourceId          String?
-  source            LeadSource?      @relation(fields: [sourceId], references: [id])
-  inquiryType       String
-  serviceOfInterest String
-  industry          String?
-  country           String?
-  projectDescription String
-  budgetRange       String?
-  timeline          String?
-  score             Int              @default(50)
-  status            LeadStatus       @default(NEW)
-  followUpAt        DateTime?
-  consentAccepted   Boolean          @default(true)
-  createdAt         DateTime         @default(now())
-  updatedAt         DateTime         @updatedAt
-  activities        LeadActivity[]
-  assignments       LeadAssignment[]
-  quotations        Quotation[]
+  id                 String     @id @default(cuid())
+  name               String
+  email              String
+  phone              String
+  company            String
+  country            String
+  industry           String
+  inquiryType        String
+  serviceOfInterest  String
+  budgetRange        String?
+  timeline           String
+  projectDescription String     @db.Text
+  attachmentName     String?
+  source             String     @default("Public Website Form")
+  status             LeadStatus @default(NEW)
+  score              Int        @default(50)
+  assignedTo         String     @default("Unassigned")
+  followUpDate       DateTime?
+  consentAccepted    Boolean    @default(true)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  notes              LeadNote[]
 
   @@index([status, createdAt])
+  @@index([email])
 }
 
-model LeadActivity {
-  id        String   @id @default(cuid())
-  leadId    String
-  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
-  authorId  String?
-  author    User?    @relation(fields: [authorId], references: [id])
-  type      String
-  note      String
-  createdAt DateTime @default(now())
-}
+model LeadNote {
+  id          String   @id @default(cuid())
+  leadId      String
+  lead        Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  body        String   @db.Text
+  authorEmail String?
+  createdAt   DateTime @default(now())
 
-model LeadAssignment {
-  id         String   @id @default(cuid())
-  leadId     String
-  lead       Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
-  userId     String
-  user       User     @relation(fields: [userId], references: [id])
-  assignedAt DateTime @default(now())
+  @@index([leadId, createdAt])
 }
 
 model Project {
-  id             String              @id @default(cuid())
-  organizationId String?
-  organization   Organization?       @relation(fields: [organizationId], references: [id])
-  title          String
-  projectType    String
-  scope          String
-  status         ProjectStatus       @default(DISCOVERY)
-  deadline       DateTime?
-  internalNotes  String?
-  createdAt      DateTime            @default(now())
-  updatedAt      DateTime            @updatedAt
-  members        ProjectMember[]
-  milestones     ProjectMilestone[]
-  attachments    ProjectAttachment[]
-  quotations     Quotation[]
-  models         Model3D[]
-}
-
-model ProjectMember {
-  projectId String
-  userId    String
-  roleLabel String
-  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@id([projectId, userId])
-}
-
-model ProjectMilestone {
-  id          String    @id @default(cuid())
-  projectId   String
-  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id          String        @id @default(cuid())
   title       String
-  deliverable String?
-  dueDate     DateTime?
-  isCompleted Boolean   @default(false)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  client      String
+  type        String
+  scope       String        @db.Text
+  status      ProjectStatus @default(DISCOVERY)
+  assignee    String
+  deadline    DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  milestones  Milestone[]
+  quotations  Quotation[]
+
+  @@index([status])
 }
 
-model ProjectAttachment {
-  id           String     @id @default(cuid())
-  projectId    String
-  project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  mediaAssetId String
-  mediaAsset   MediaAsset @relation(fields: [mediaAssetId], references: [id])
-  createdAt    DateTime   @default(now())
+model Milestone {
+  id         String   @id @default(cuid())
+  projectId  String
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title      String
+  dueDate    DateTime?
+  completed  Boolean  @default(false)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([projectId, sortOrder])
 }
 
 model Quotation {
   id         String          @id @default(cuid())
   code       String          @unique
-  leadId     String?
-  lead       Lead?           @relation(fields: [leadId], references: [id])
-  projectId  String?
-  project    Project?        @relation(fields: [projectId], references: [id])
+  clientName String
+  company    String
   currency   String          @default("EGP")
-  status     String          @default("DRAFT")
+  status     QuotationStatus @default(DRAFT)
   validUntil DateTime?
+  projectId  String?
+  project    Project?        @relation(fields: [projectId], references: [id], onDelete: SetNull)
   createdAt  DateTime        @default(now())
   updatedAt  DateTime        @updatedAt
   items      QuotationItem[]
+
+  @@index([status, createdAt])
 }
 
 model QuotationItem {
@@ -243,209 +234,72 @@ model QuotationItem {
   description String
   quantity    Int       @default(1)
   unitPrice   Decimal   @db.Decimal(12, 2)
+  position    Int       @default(0)
+
+  @@index([quotationId, position])
 }
 
-model Service {
-  id          String   @id @default(cuid())
-  slug        String   @unique
-  titleEn     String
-  titleAr     String
-  summaryEn   String
-  summaryAr   String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-
-model Solution {
-  id          String        @id @default(cuid())
-  slug        String        @unique
-  titleEn     String
-  titleAr     String
-  summaryEn   String
-  summaryAr   String
-  status      PublishStatus @default(PUBLISHED)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-}
-
-model Product {
-  id          String        @id @default(cuid())
-  slug        String        @unique
-  nameEn      String
-  nameAr      String
-  status      PublishStatus @default(PUBLISHED)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-}
-
-model Industry {
-  id        String   @id @default(cuid())
-  slug      String   @unique
-  nameEn    String
-  nameAr    String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model CaseStudy {
-  id          String        @id @default(cuid())
-  slug        String        @unique
-  titleEn     String
-  titleAr     String
-  industry    String
-  isSampleDemo Boolean      @default(true)
-  status      PublishStatus @default(PUBLISHED)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-}
-
-model MediaAsset {
-  id          String              @id @default(cuid())
-  objectKey   String              @unique
-  cdnUrl      String
-  mimeType    String
-  sizeBytes   Int
-  width       Int?
-  height      Int?
-  createdAt   DateTime            @default(now())
-  updatedAt   DateTime            @updatedAt
-  attachments ProjectAttachment[]
-}
-
+/// 3D asset record. Binary files live in object storage (Cloudflare R2); this
+/// table only holds metadata and the storage key.
 model Model3D {
-  id                String               @id @default(cuid())
-  projectId         String?
-  project           Project?             @relation(fields: [projectId], references: [id])
-  slug              String               @unique
+  id                String            @id @default(cuid())
   name              String
-  format            String               // GLB | glTF | USDZ
-  objectKey         String
+  slug              String            @unique
+  category          String
+  modelType         String
+  format            ModelFormat
+  fileSizeKb        Int
+  polyCount         Int
+  compressionStatus CompressionStatus @default(DRACO_OPTIMIZED)
+  version           String            @default("1.0.0")
+  status            PublishStatus     @default(REVIEW)
+  objectKey         String?
   thumbnailUrl      String?
-  fileSizeBytes     Int
-  polyCount         Int?
-  compressionStatus String               @default("DRACO_READY")
-  status            PublishStatus        @default(PUBLISHED)
-  createdAt         DateTime             @default(now())
-  updatedAt         DateTime             @updatedAt
-  versions          ModelVersion[]
-  configurations    ModelConfiguration[]
-  arExperiences     ARExperience[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@index([status, createdAt])
 }
 
-model ModelVersion {
-  id            String   @id @default(cuid())
-  modelId       String
-  model         Model3D  @relation(fields: [modelId], references: [id], onDelete: Cascade)
-  versionNumber Int
-  objectKey     String
-  changelog     String?
-  createdAt     DateTime @default(now())
+/// Public site copy. One row, edited from the CMS tab.
+model CmsSettings {
+  id                  String   @id @default("singleton")
+  announcementVisible Boolean  @default(true)
+  announcementTextEn  String   @db.Text
+  announcementTextAr  String   @db.Text
+  heroHeadlineEn      String   @db.Text
+  heroHeadlineAr      String   @db.Text
+  heroSubheadlineEn   String   @db.Text
+  heroSubheadlineAr   String   @db.Text
+  contactEmail        String
+  supportEmail        String
+  headquartersEn      String
+  headquartersAr      String
+  linkedinUrl         String
+  updatedAt           DateTime @updatedAt
 }
 
-model ModelConfiguration {
-  id          String   @id @default(cuid())
-  modelId     String
-  model       Model3D  @relation(fields: [modelId], references: [id], onDelete: Cascade)
-  presetName  String
-  lightingRig String
-  materials   Json
-  createdAt   DateTime @default(now())
-}
-
-model ARExperience {
-  id         String            @id @default(cuid())
-  modelId    String
-  model      Model3D           @relation(fields: [modelId], references: [id], onDelete: Cascade)
-  slug       String            @unique
-  scaleMode  String            @default("TRUE_SCALE")
-  campaigns  ARCampaign[]
-  events     ExperienceEvent[]
-  createdAt  DateTime          @default(now())
-  updatedAt  DateTime          @updatedAt
-}
-
-model ARCampaign {
-  id             String       @id @default(cuid())
-  arExperienceId String
-  arExperience   ARExperience @relation(fields: [arExperienceId], references: [id], onDelete: Cascade)
-  name           String
-  utmSource      String?
-  isActive       Boolean      @default(true)
-  createdAt      DateTime     @default(now())
-}
-
-model ExperienceEvent {
-  id             String        @id @default(cuid())
-  arExperienceId String?
-  arExperience   ARExperience? @relation(fields: [arExperienceId], references: [id])
-  eventName      String
-  deviceCategory String?
-  metadata       Json?
-  createdAt      DateTime      @default(now())
-
-  @@index([eventName, createdAt])
+/// Bilingual public content collections (solutions, industries, case studies,
+/// FAQs) stored as documents. Read by the public bootstrap endpoint only when
+/// isPublic is true.
+model ContentBlock {
+  key       String   @id
+  data      Json
+  isPublic  Boolean  @default(true)
+  updatedAt DateTime @updatedAt
 }
 
 model AnalyticsEvent {
   id         String   @id @default(cuid())
   eventName  String
   route      String
-  locale     String
-  deviceType String
+  locale     String   @default("en")
+  deviceType String   @default("desktop")
   metadata   Json?
   createdAt  DateTime @default(now())
 
   @@index([eventName, createdAt])
-}
-
-model Article {
-  id        String        @id @default(cuid())
-  slug      String        @unique
-  titleEn   String
-  titleAr   String
-  bodyEn    String
-  bodyAr    String
-  status    PublishStatus @default(DRAFT)
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
-}
-
-model Page {
-  id        String        @id @default(cuid())
-  slug      String        @unique
-  titleEn   String
-  titleAr   String
-  sections  Json
-  status    PublishStatus @default(PUBLISHED)
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
-}
-
-model NavigationItem {
-  id        String   @id @default(cuid())
-  labelEn   String
-  labelAr   String
-  href      String
-  sortOrder Int      @default(0)
-  isVisible Boolean  @default(true)
-}
-
-model FAQ {
-  id         String   @id @default(cuid())
-  category   String
-  questionEn String
-  questionAr String
-  answerEn   String
-  answerAr   String
-  sortOrder  Int      @default(0)
-}
-
-model ContactSubmission {
-  id        String   @id @default(cuid())
-  name      String
-  email     String
-  message   String
-  createdAt DateTime @default(now())
+  @@index([createdAt])
 }
 
 model NewsletterSubscriber {
@@ -455,30 +309,9 @@ model NewsletterSubscriber {
   createdAt DateTime @default(now())
 }
 
-model Notification {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title     String
-  isRead    Boolean  @default(false)
-  createdAt DateTime @default(now())
-}
-
+/// Operational key/value state (e.g. the one-time first-run setup token hash).
 model SiteSetting {
   key       String   @id
   value     Json
   updatedAt DateTime @updatedAt
-}
-
-model AuditLog {
-  id        String   @id @default(cuid())
-  actorId   String?
-  actor     User?    @relation(fields: [actorId], references: [id])
-  action    String
-  entity    String
-  entityId  String
-  payload   Json?
-  createdAt DateTime @default(now())
-
-  @@index([entity, createdAt])
 }

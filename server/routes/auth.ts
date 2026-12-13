@@ -70,8 +70,8 @@ const loginLimiter = rateLimit({
 });
 const forgotLimiter = rateLimit({ windowMs: 15 * 60_000, max: 5 });
 
-authRouter.get('/setup-status', (_req, res) => {
-  res.json({ needsSetup: needsSetup() });
+authRouter.get('/setup-status', async (_req, res) => {
+  res.json({ needsSetup: await needsSetup() });
 });
 
 authRouter.post('/setup', loginLimiter, async (req, res) => {
@@ -111,15 +111,15 @@ authRouter.post('/login', loginLimiter, async (req, res) => {
   res.json({ user: publicUser(result.user) });
 });
 
-authRouter.post('/logout', (req, res) => {
-  if (req.auth) revokeSession(req.auth.session.id);
+authRouter.post('/logout', async (req, res) => {
+  if (req.auth) await revokeSession(req.auth.session.id);
   clearSessionCookie(res);
   res.json({ ok: true });
 });
 
-authRouter.get('/me', (req, res) => {
+authRouter.get('/me', async (req, res) => {
   if (!req.auth) {
-    res.json({ authenticated: false, user: null, needsSetup: needsSetup() });
+    res.json({ authenticated: false, user: null, needsSetup: await needsSetup() });
     return;
   }
   res.json({ authenticated: true, user: publicUser(req.auth.user) });
@@ -171,8 +171,8 @@ authRouter.post('/password/change', requireAuth, async (req, res) => {
   res.json({ ok: true });
 });
 
-authRouter.get('/users', requirePermission('users:manage'), (_req, res) => {
-  res.json({ users: listUsers().map(publicUser) });
+authRouter.get('/users', requirePermission('users:manage'), async (_req, res) => {
+  res.json({ users: (await listUsers()).map(publicUser) });
 });
 
 authRouter.post('/users', requirePermission('users:manage'), async (req, res) => {
@@ -205,8 +205,8 @@ authRouter.patch('/users/:id', requirePermission('users:manage'), async (req, re
   res.json({ user: publicUser(result.user) });
 });
 
-authRouter.get('/audit', requirePermission('audit:read'), (_req, res) => {
-  res.json({ entries: listAudit(100) });
+authRouter.get('/audit', requirePermission('audit:read'), async (_req, res) => {
+  res.json({ entries: await listAudit(100) });
 });
 
 /** Exposed for the setup screen only: whether a token exists, never the token itself. */
