@@ -29,6 +29,59 @@ export interface NewsletterRecord {
   createdAt: string;
 }
 
+export type UserRoleKey = 'OWNER' | 'ADMIN' | 'SALES' | 'PROJECT' | 'CONTENT' | 'MEDIA' | 'ANALYST';
+
+export interface UserRecord {
+  id: string;
+  email: string;
+  fullName: string;
+  passwordHash: string;
+  role: UserRoleKey;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  lastLoginAt?: string;
+  passwordChangedAt?: string;
+}
+
+export interface SessionRecord {
+  id: string;
+  userId: string;
+  tokenHash: string;
+  createdAt: string;
+  expiresAt: string;
+  lastSeenAt: string;
+  ip?: string;
+  userAgent?: string;
+}
+
+export interface PasswordResetRecord {
+  id: string;
+  userId: string;
+  tokenHash: string;
+  createdAt: string;
+  expiresAt: string;
+  usedAt?: string;
+}
+
+export interface AuditLogRecord {
+  id: string;
+  actorId?: string;
+  actorEmail?: string;
+  action: string;
+  entity: string;
+  entityId?: string;
+  ip?: string;
+  createdAt: string;
+}
+
+export interface LoginAttemptRecord {
+  key: string;
+  count: number;
+  firstAt: string;
+  lastAt: string;
+}
+
 export interface StoreSchema {
   solutions: SolutionItem[];
   industries: IndustryItem[];
@@ -41,9 +94,18 @@ export interface StoreSchema {
   quotations: QuotationRecord[];
   analyticsEvents: AnalyticsEventRecord[];
   newsletter: NewsletterRecord[];
+  users: UserRecord[];
+  sessions: SessionRecord[];
+  passwordResetTokens: PasswordResetRecord[];
+  auditLogs: AuditLogRecord[];
+  loginAttempts: LoginAttemptRecord[];
+  setupTokenHash?: string;
+  setupTokenExpiresAt?: string;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR = process.env.STEPINSIDE_DATA_DIR
+  ? path.resolve(process.env.STEPINSIDE_DATA_DIR)
+  : path.resolve(process.cwd(), 'data');
 const STORE_PATH = path.join(DATA_DIR, 'stepinside-store.json');
 
 const INITIAL_STORE: StoreSchema = {
@@ -607,6 +669,11 @@ const INITIAL_STORE: StoreSchema = {
   ],
   analyticsEvents: [],
   newsletter: [],
+  users: [],
+  sessions: [],
+  passwordResetTokens: [],
+  auditLogs: [],
+  loginAttempts: [],
 };
 
 function ensureStore(): StoreSchema {
@@ -619,7 +686,18 @@ function ensureStore(): StoreSchema {
   }
   try {
     const raw = fs.readFileSync(STORE_PATH, 'utf-8');
-    return JSON.parse(raw) as StoreSchema;
+    const parsed = JSON.parse(raw) as Partial<StoreSchema>;
+    // Forward-compatible read: collections added after a store file was written
+    // start empty instead of crashing the process on an undefined array.
+    return {
+      ...structuredClone(INITIAL_STORE),
+      ...parsed,
+      users: parsed.users ?? [],
+      sessions: parsed.sessions ?? [],
+      passwordResetTokens: parsed.passwordResetTokens ?? [],
+      auditLogs: parsed.auditLogs ?? [],
+      loginAttempts: parsed.loginAttempts ?? [],
+    };
   } catch (error) {
     // Never overwrite an unreadable store with demo data: that can destroy real
     // leads, projects, quotations, and analytics during a transient failure.

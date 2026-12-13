@@ -1,13 +1,15 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { UI_COPY } from '../i18n/translations';
+import { apiFetch } from '../services/api';
 import type {
-  AdminRole,
+  AuthUser,
   CaseStudyItem,
   CmsSettings,
   FAQItem,
   IndustryItem,
   Locale,
   Model3DAsset,
+  Permission,
   RouteView,
   SolutionItem,
   ThemeMode,
@@ -58,8 +60,13 @@ interface AppContextValue {
   dismissToast: (id: string) => void;
   searchOpen: boolean;
   setSearchOpen: (open: boolean) => void;
-  adminRole: AdminRole;
-  setAdminRole: (role: AdminRole) => void;
+  auth: AuthUser | null;
+  authReady: boolean;
+  needsSetup: boolean;
+  login: (email: string, password: string) => Promise<AuthUser>;
+  logout: () => Promise<void>;
+  refreshAuth: () => Promise<void>;
+  hasPermission: (permission: Permission) => boolean;
   bootstrap: BootstrapData | null;
   refreshBootstrap: () => Promise<void>;
 }
@@ -139,7 +146,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [adminRole, setAdminRole] = useState<AdminRole>('Super Admin');
+  const [auth, setAuth] = useState<AuthUser | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [needsSetup, setNeedsSetup] = useState(false);
   const [bootstrap, setBootstrap] = useState<BootstrapData | null>(null);
 
   useEffect(() => {
@@ -269,6 +278,48 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [trackEvent]
   );
 
+  const refreshAuth = useCallback(async () => {
+    try {
+      const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+      if (res.ok) {
+        const data = (await res.json()) as { user: AuthUser | null; needsSetup?: boolean };
+        setAuth(data.user ?? null);
+        setNeedsSetup(Boolean(data.needsSetup));
+      }
+    } catch {
+      // Offline or API unavailable: the console shows the sign-in screen.
+    } finally {
+      setAuthReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshAuth();
+  }, [refreshAuth]);
+
+  const login = useCallback(async (email: string, password: string) => {
+    const data = await apiFetch<{ user: AuthUser }>('/api/auth/login', {
+      method: 'POST',
+      body: { email, password },
+    });
+    setAuth(data.user);
+    setNeedsSetup(false);
+    return data.user;
+  }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      await apiFetch('/api/auth/logout', { method: 'POST' });
+    } finally {
+      setAuth(null);
+    }
+  }, []);
+
+  const hasPermission = useCallback(
+    (permission: Permission) => Boolean(auth?.permissions?.includes(permission)),
+    [auth]
+  );
+
   const refreshBootstrap = useCallback(async () => {
     try {
       const res = await fetch('/api/bootstrap');
@@ -307,8 +358,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       dismissToast,
       searchOpen,
       setSearchOpen,
-      adminRole,
-      setAdminRole,
+      auth,
+      authReady,
+      needsSetup,
+      login,
+      logout,
+      refreshAuth,
+      hasPermission,
       bootstrap,
       refreshBootstrap,
     }),
@@ -329,7 +385,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       pushToast,
       dismissToast,
       searchOpen,
-      adminRole,
+      auth,
+      authReady,
+      needsSetup,
+      login,
+      logout,
+      refreshAuth,
+      hasPermission,
       bootstrap,
       refreshBootstrap,
     ]
