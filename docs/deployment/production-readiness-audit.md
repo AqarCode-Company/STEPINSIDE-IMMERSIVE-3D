@@ -112,7 +112,7 @@ The current server has a small set of basic headers and a global JSON body limit
 
 | Integration | Why the application needs it | Current state | Owner decision / next action |
 |---|---|---|---|
-| Node hosting | Runs Express APIs and serves the built React app | Express production branch exists | Choose one persistent Node service. Render, Railway, Fly.io, or Google Cloud Run are possible options; validate the final runtime and volume strategy |
+| Node hosting | Runs Express APIs and serves the built React app | Express production branch exists | Choose one persistent Bun-compatible service. Render, Railway, Fly.io, or Google Cloud Run are possible options; validate the final runtime and volume strategy |
 | PostgreSQL | Durable leads, projects, quotations, users, CMS and asset metadata | Prisma schema only; not wired to runtime | Provision managed PostgreSQL, add `DATABASE_URL`, migrations, and Prisma-backed repositories |
 | Authentication / RBAC | Protects admin users, CRM and CMS mutations | Not implemented on the server | Choose managed auth or implement secure server sessions/JWT; define Owner, Admin, Sales, Project, Content and Media permissions |
 | Object storage + CDN | Stores GLB, glTF, USDZ, textures, thumbnails and inquiry attachments | Not implemented | Choose S3 or R2, private bucket policies, signed uploads and public/private delivery rules |
@@ -133,7 +133,7 @@ Do not publish a provider's “integration” logo as a working connector until 
 For the first controlled release, keep one application service:
 
 1. Build the React frontend.
-2. Run the Express server as a long-lived Node process.
+2. Run the Express server as a long-lived Bun process.
 3. Serve frontend files and API from the same HTTPS origin.
 4. Store all business data in managed PostgreSQL.
 5. Store uploaded binary assets in private object storage and serve approved public assets through a CDN.
@@ -145,7 +145,7 @@ Do not deploy this as a static-only site while relying on the current Express en
 ## Owner go-live checklist
 
 - [ ] Confirm the legal business identity, production domain, and approved brand assets.
-- [ ] Choose the hosting provider and Node runtime.
+- [ ] Choose the hosting provider and Bun runtime.
 - [ ] Provision PostgreSQL and run the first reviewed migration.
 - [ ] Implement admin login, server-side RBAC, session expiry and account recovery.
 - [ ] Verify that an unauthenticated user cannot read or mutate CRM, project, quotation, CMS, or analytics data.
