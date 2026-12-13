@@ -19,27 +19,56 @@ export const FormField: React.FC<FormFieldProps> = ({
   error,
   className = '',
   children,
-}) => (
-  <div className={className}>
-    {label && (
-      <label
-        htmlFor={htmlFor}
-        className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
-      >
-        {label}
-        {required && <span className="text-blue-600 dark:text-blue-400 ms-0.5">*</span>}
-      </label>
-    )}
-    {children}
-    {error ? (
-      <p role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
-        {error}
-      </p>
-    ) : hint ? (
-      <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{hint}</p>
-    ) : null}
-  </div>
-);
+}) => {
+  // Associate the label with the control even when the caller does not pass an
+  // explicit id: without this the visible label is not programmatically linked,
+  // so screen readers announce an unnamed field.
+  const generatedId = React.useId();
+  const controlId = htmlFor || `field-${generatedId}`;
+  const errorId = `${controlId}-error`;
+  const hintId = `${controlId}-hint`;
+
+  let control = children;
+  if (React.isValidElement(children)) {
+    const childProps = children.props as Record<string, unknown>;
+    const describedBy = [
+      error ? errorId : hint ? hintId : null,
+      (childProps['aria-describedby'] as string | undefined) || null,
+    ]
+      .filter(Boolean)
+      .join(' ');
+    control = React.cloneElement(children as React.ReactElement<Record<string, unknown>>, {
+      id: (childProps['id'] as string | undefined) || controlId,
+      ...(required ? { 'aria-required': true } : {}),
+      ...(error ? { 'aria-invalid': true } : {}),
+      ...(describedBy ? { 'aria-describedby': describedBy } : {}),
+    });
+  }
+
+  return (
+    <div className={className}>
+      {label && (
+        <label
+          htmlFor={controlId}
+          className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+        >
+          {label}
+          {required && <span className="text-blue-600 dark:text-blue-400 ms-0.5">*</span>}
+        </label>
+      )}
+      {control}
+      {error ? (
+        <p id={errorId} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={hintId} className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+};
 
 export interface TextInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
   size?: 'sm' | 'md';

@@ -259,7 +259,7 @@ export const AboutPage: React.FC = () => {
 
       <RevealOnScroll immediate y={12} className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 h-72">
         <ResilientImage
-          src="/src/assets/images/hero_virtual_showroom_1797070562361.jpg"
+          src="/src/assets/images/hero_virtual_showroom_1797070562361.webp"
           alt="StepInside Virtual Showroom"
           className="w-full h-full object-cover"
         />

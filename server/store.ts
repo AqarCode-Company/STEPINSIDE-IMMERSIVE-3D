@@ -160,7 +160,7 @@ const INITIAL_STORE: StoreSchema = {
         { en: 'Furniture & seating upholstery previews', ar: 'معاينة الأثاث وتبديل ألوان الأقمشة والأخشاب' },
         { en: 'Consumer hardware & electronics inspection', ar: 'فحص الأجهزة والمكونات الهندسية من كل الزوايا' },
       ],
-      imageUrl: '/src/assets/images/hero_virtual_showroom_1797070562361.jpg',
+      imageUrl: '/src/assets/images/hero_virtual_showroom_1797070562361.webp',
       demoModelId: 'armchair',
       verificationNote: {
         en: 'Verified core StepInside capability; live procedural demonstration active.',
@@ -194,7 +194,7 @@ const INITIAL_STORE: StoreSchema = {
         { en: 'Living room seating & tables in Cairo homes', ar: 'تجربة الكراسي والطاولات داخل المنزل قبل الشراء' },
         { en: 'Retail showroom QR code product tags', ar: 'رموز QR داخل المعارض لطلب المقاسات والألوان' },
       ],
-      imageUrl: '/src/assets/images/solution_ar_ecommerce_1797070562890.jpg',
+      imageUrl: '/src/assets/images/solution_ar_ecommerce_1797070562890.webp',
       demoModelId: 'armchair',
       verificationNote: {
         en: 'Verified offering including MENA Salla e-commerce app integration.',
@@ -228,7 +228,7 @@ const INITIAL_STORE: StoreSchema = {
         { en: 'Pop-up retail kiosks & seasonal launches', ar: 'منصات إطلاق المنتجات الموسمية والمعارض الرقمية' },
         { en: 'Interactive AR packaging & print campaigns', ar: 'تغليف منتجات تفاعلي وبطاقات أعمال معززة' },
       ],
-      imageUrl: '/src/assets/images/hero_virtual_showroom_1797070562361.jpg',
+      imageUrl: '/src/assets/images/hero_virtual_showroom_1797070562361.webp',
       demoModelId: 'kiosk',
       verificationNote: {
         en: 'Verified StepInside virtual store & engagement heatmap concept.',
@@ -262,7 +262,7 @@ const INITIAL_STORE: StoreSchema = {
         { en: 'Rapid merchant catalog onboarding', ar: 'تحويل كتالوجات التجار بسرعة إلى 3D' },
         { en: 'Architectural layout extrusion previews', ar: 'رفع المخططات الهندسية وتحويلها لمجسم تفاعلي' },
       ],
-      imageUrl: '/src/assets/images/solution_2d_to_3d_1797070566493.jpg',
+      imageUrl: '/src/assets/images/solution_2d_to_3d_1797070566493.webp',
       demoModelId: 'floorplan',
       verificationNote: {
         en: 'Browser extrusion workbench demonstrates workflow; full neural photogrammetry requires GPU worker activation.',
@@ -296,7 +296,7 @@ const INITIAL_STORE: StoreSchema = {
         { en: 'North Coast & Red Sea coastal developments', ar: 'مشروعات الساحل الشمالي والبحر الأحمر' },
         { en: 'New Cairo & New Capital residential launches', ar: 'إطلاقات الوحدات السكنية في القاهرة الجديدة والعاصمة' },
       ],
-      imageUrl: '/src/assets/images/solution_real_estate_1797070565130.jpg',
+      imageUrl: '/src/assets/images/solution_real_estate_1797070565130.webp',
       demoModelId: 'villa',
       verificationNote: {
         en: 'Verified real estate & shareable tour focus (`stepinside.me` / `getstepinside.com`).',
@@ -330,7 +330,7 @@ const INITIAL_STORE: StoreSchema = {
         { en: '2-bedroom & 3-bedroom apartment sales approvals', ar: 'عروض مبيعات الشقق السكنية والوحدات الإدارية' },
         { en: 'Interior design client sign-off sessions', ar: 'جلسات اعتماد التصميم الداخلي مع العملاء' },
       ],
-      imageUrl: '/src/assets/images/solution_2d_to_3d_1797070566493.jpg',
+      imageUrl: '/src/assets/images/solution_2d_to_3d_1797070566493.webp',
       demoModelId: 'floorplan',
       verificationNote: {
         en: 'Live interactive 3D floor-plan studio included in platform.',
@@ -416,7 +416,7 @@ const INITIAL_STORE: StoreSchema = {
         en: 'Sample demonstration model — client conversion metrics are intentionally omitted until verified production deployment.',
         ar: 'نموذج عرض تقني — لم تُنشر أرقام عملاء غير موثقة التزاماً بدقة البيانات.',
       },
-      imageUrl: '/src/assets/images/solution_ar_ecommerce_1797070562890.jpg',
+      imageUrl: '/src/assets/images/solution_ar_ecommerce_1797070562890.webp',
       modelId: 'armchair',
     },
     {
@@ -442,7 +442,7 @@ const INITIAL_STORE: StoreSchema = {
         en: 'Sample demonstration model — built to showcase StepInside Interactive Real Estate capabilities.',
         ar: 'نموذج عرض تقني يوضح قدرات العقارات التفاعلية.',
       },
-      imageUrl: '/src/assets/images/solution_real_estate_1797070565130.jpg',
+      imageUrl: '/src/assets/images/solution_real_estate_1797070565130.webp',
       modelId: 'villa',
     },
     {
@@ -468,7 +468,7 @@ const INITIAL_STORE: StoreSchema = {
         en: 'Interactive workbench live inside the 3D Studio tab.',
         ar: 'متاح للتجربة التفاعلية المباشرة في قسم استوديو 3D.',
       },
-      imageUrl: '/src/assets/images/solution_2d_to_3d_1797070566493.jpg',
+      imageUrl: '/src/assets/images/solution_2d_to_3d_1797070566493.webp',
       modelId: 'floorplan',
     },
   ],

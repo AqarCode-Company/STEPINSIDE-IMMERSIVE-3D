@@ -77,7 +77,7 @@
           "ar": "فحص الأجهزة والمكونات الهندسية من كل الزوايا"
         }
       ],
-      "imageUrl": "/src/assets/images/hero_virtual_showroom_1797070562361.jpg",
+      "imageUrl": "/src/assets/images/hero_virtual_showroom_1797070562361.webp",
       "demoModelId": "armchair",
       "verificationNote": {
         "en": "Verified core StepInside capability; live procedural demonstration active.",
@@ -138,7 +138,7 @@
           "ar": "رموز QR داخل المعارض لطلب المقاسات والألوان"
         }
       ],
-      "imageUrl": "/src/assets/images/solution_ar_ecommerce_1797070562890.jpg",
+      "imageUrl": "/src/assets/images/solution_ar_ecommerce_1797070562890.webp",
       "demoModelId": "armchair",
       "verificationNote": {
         "en": "Verified offering including MENA Salla e-commerce app integration.",
@@ -198,7 +198,7 @@
           "ar": "تغليف منتجات تفاعلي وبطاقات أعمال معززة"
         }
       ],
-      "imageUrl": "/src/assets/images/hero_virtual_showroom_1797070562361.jpg",
+      "imageUrl": "/src/assets/images/hero_virtual_showroom_1797070562361.webp",
       "demoModelId": "kiosk",
       "verificationNote": {
         "en": "Verified StepInside virtual store & engagement heatmap concept.",
@@ -257,7 +257,7 @@
           "ar": "رفع المخططات الهندسية وتحويلها لمجسم تفاعلي"
         }
       ],
-      "imageUrl": "/src/assets/images/solution_2d_to_3d_1797070566493.jpg",
+      "imageUrl": "/src/assets/images/solution_2d_to_3d_1797070566493.webp",
       "demoModelId": "floorplan",
       "verificationNote": {
         "en": "Browser extrusion workbench demonstrates workflow; full neural photogrammetry requires GPU worker activation.",
@@ -316,7 +316,7 @@
           "ar": "إطلاقات الوحدات السكنية في القاهرة الجديدة والعاصمة"
         }
       ],
-      "imageUrl": "/src/assets/images/solution_real_estate_1797070565130.jpg",
+      "imageUrl": "/src/assets/images/solution_real_estate_1797070565130.webp",
       "demoModelId": "villa",
       "verificationNote": {
         "en": "Verified real estate & shareable tour focus (`stepinside.me` / `getstepinside.com`).",
@@ -374,7 +374,7 @@
           "ar": "جلسات اعتماد التصميم الداخلي مع العملاء"
         }
       ],
-      "imageUrl": "/src/assets/images/solution_2d_to_3d_1797070566493.jpg",
+      "imageUrl": "/src/assets/images/solution_2d_to_3d_1797070566493.webp",
       "demoModelId": "floorplan",
       "verificationNote": {
         "en": "Live interactive 3D floor-plan studio included in platform.",
@@ -504,7 +504,7 @@
         "en": "Sample demonstration model — client conversion metrics are intentionally omitted until verified production deployment.",
         "ar": "نموذج عرض تقني — لم تُنشر أرقام عملاء غير موثقة التزاماً بدقة البيانات."
       },
-      "imageUrl": "/src/assets/images/solution_ar_ecommerce_1797070562890.jpg",
+      "imageUrl": "/src/assets/images/solution_ar_ecommerce_1797070562890.webp",
       "modelId": "armchair"
     },
     {
@@ -538,7 +538,7 @@
         "en": "Sample demonstration model — built to showcase StepInside Interactive Real Estate capabilities.",
         "ar": "نموذج عرض تقني يوضح قدرات العقارات التفاعلية."
       },
-      "imageUrl": "/src/assets/images/solution_real_estate_1797070565130.jpg",
+      "imageUrl": "/src/assets/images/solution_real_estate_1797070565130.webp",
       "modelId": "villa"
     },
     {
@@ -571,7 +571,7 @@
         "en": "Interactive workbench live inside the 3D Studio tab.",
         "ar": "متاح للتجربة التفاعلية المباشرة في قسم استوديو 3D."
       },
-      "imageUrl": "/src/assets/images/solution_2d_to_3d_1797070566493.jpg",
+      "imageUrl": "/src/assets/images/solution_2d_to_3d_1797070566493.webp",
       "modelId": "floorplan"
     }
   ],

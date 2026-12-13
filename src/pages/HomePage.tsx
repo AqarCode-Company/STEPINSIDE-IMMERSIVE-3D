@@ -251,7 +251,7 @@ export const HomePage: React.FC = () => {
             </div>
             <div className="lg:col-span-6 min-h-[280px] overflow-hidden">
               <ResilientImage
-                src="/src/assets/images/solution_2d_to_3d_1797070566493.jpg"
+                src="/src/assets/images/solution_2d_to_3d_1797070566493.webp"
                 alt={t.sections.studioTitle}
                 className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
               />

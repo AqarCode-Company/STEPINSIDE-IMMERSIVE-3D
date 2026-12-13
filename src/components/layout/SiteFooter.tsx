@@ -143,6 +143,7 @@ export const SiteFooter: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t.sections.newsletterPlaceholder}
+                aria-label={t.sections.newsletterPlaceholder}
                 containerClassName="flex-1 min-w-0"
               />
               <PrimaryButton type="submit" size="sm" disabled={submitting}>

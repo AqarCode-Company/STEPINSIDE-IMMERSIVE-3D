@@ -96,3 +96,22 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Visible keyboard focus everywhere.
+   The UA default ring is a 1px dark outline that disappears on dark
+   surfaces; this keeps a 2px ring in both themes without showing a ring
+   for mouse clicks (focus-visible). */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.dark :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline-color: #60a5fa;
+}
+
+/* Keep the skip link clear of the sticky header when it takes focus. */
+a[href='#main-content']:focus {
+  outline-offset: 3px;
+}
