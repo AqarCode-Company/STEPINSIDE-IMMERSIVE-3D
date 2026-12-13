@@ -620,9 +620,13 @@ function ensureStore(): StoreSchema {
   try {
     const raw = fs.readFileSync(STORE_PATH, 'utf-8');
     return JSON.parse(raw) as StoreSchema;
-  } catch {
-    fs.writeFileSync(STORE_PATH, JSON.stringify(INITIAL_STORE, null, 2), 'utf-8');
-    return structuredClone(INITIAL_STORE);
+  } catch (error) {
+    // Never overwrite an unreadable store with demo data: that can destroy real
+    // leads, projects, quotations, and analytics during a transient failure.
+    throw new Error(
+      `Unable to read the application store at "${STORE_PATH}". The file was preserved; restore it from a valid backup before retrying.`,
+      { cause: error }
+    );
   }
 }
 
