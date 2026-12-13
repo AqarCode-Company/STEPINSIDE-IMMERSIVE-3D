@@ -1,9 +1,8 @@
 import { Router, type Request } from 'express';
 import { z } from 'zod';
-import { readStore, writeStore, type StoreSchema } from '../store.ts';
+import { getRepository } from '../data/index.ts';
 import { requirePermission } from '../auth/middleware.ts';
-import { recordAudit } from '../auth/service.ts';
-import type { ProjectStatus } from '../../src/types/platform.ts';
+import type { LeadRecord, ProjectStatus } from '../../src/types/platform.ts';
 
 const LeadUpdateSchema = z.object({
   status: z
@@ -44,8 +43,8 @@ const QuotationCreateSchema = z.object({
     .min(1),
 });
 
-function audit(db: StoreSchema, req: Request, action: string, entity: string, entityId?: string) {
-  recordAudit(db, {
+function audit(req: Request, action: string, entity: string, entityId?: string) {
+  void getRepository().addAudit({
     ...(req.auth ? { actorId: req.auth.user.id, actorEmail: req.auth.user.email } : {}),
     action,
     entity,
@@ -55,139 +54,144 @@ function audit(db: StoreSchema, req: Request, action: string, entity: string, en
 
 export const crmRouter = Router();
 
-crmRouter.get('/leads', requirePermission('leads:read'), (_req, res) => {
-  const db = readStore();
-  res.json({ leads: db.leads });
+crmRouter.get('/leads', requirePermission('leads:read'), async (_req, res, next) => {
+  try {
+    res.json({ leads: await getRepository().listLeads() });
+  } catch (error) {
+    next(error);
+  }
 });
 
-crmRouter.patch('/leads/:id', requirePermission('leads:write'), (req, res) => {
+crmRouter.patch('/leads/:id', requirePermission('leads:write'), async (req, res, next) => {
   const parsed = LeadUpdateSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid lead update payload' });
     return;
   }
-  const db = readStore();
-  const lead = db.leads.find((l) => l.id === req.params.id);
-  if (!lead) {
-    res.status(404).json({ error: 'Lead not found' });
-    return;
+  try {
+    const lead = await getRepository().updateLead(req.params.id, {
+      ...parsed.data,
+      ...(parsed.data.note && req.auth ? { noteAuthor: req.auth.user.email } : {}),
+    });
+    if (!lead) {
+      res.status(404).json({ error: 'Lead not found' });
+      return;
+    }
+    audit(req, 'lead.updated', 'lead', lead.id);
+    res.json({ lead });
+  } catch (error) {
+    next(error);
   }
-  if (parsed.data.status) lead.status = parsed.data.status;
-  if (parsed.data.assignedTo) lead.assignedTo = parsed.data.assignedTo;
-  if (parsed.data.followUpDate) lead.followUpDate = parsed.data.followUpDate;
-  if (parsed.data.note) lead.notes.unshift(parsed.data.note);
-  audit(db, req, 'lead.updated', 'lead', lead.id);
-  writeStore(db);
-  res.json({ lead });
 });
 
-crmRouter.get('/projects', requirePermission('projects:read'), (_req, res) => {
-  const db = readStore();
-  res.json({ projects: db.projects });
+crmRouter.get('/projects', requirePermission('projects:read'), async (_req, res, next) => {
+  try {
+    res.json({ projects: await getRepository().listProjects() });
+  } catch (error) {
+    next(error);
+  }
 });
 
-crmRouter.post('/projects', requirePermission('projects:write'), (req, res) => {
+crmRouter.post('/projects', requirePermission('projects:write'), async (req, res, next) => {
   const parsed = ProjectCreateSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid project payload' });
     return;
   }
-  const db = readStore();
-  const project = {
-    id: `proj-${Date.now()}`,
-    title: parsed.data.title,
-    client: parsed.data.client,
-    type: parsed.data.type,
-    scope: parsed.data.scope,
-    status: 'DISCOVERY' as ProjectStatus,
-    assignee: parsed.data.assignee,
-    deadline: parsed.data.deadline,
-    milestones: [
-      {
-        id: `ms-${Date.now()}-1`,
-        title: 'Scope & Asset Audit',
-        dueDate: parsed.data.deadline,
-        completed: false,
-      },
-      {
-        id: `ms-${Date.now()}-2`,
-        title: '3D Modeling & Optimization',
-        dueDate: parsed.data.deadline,
-        completed: false,
-      },
-    ],
-  };
-  db.projects.unshift(project);
-  audit(db, req, 'project.created', 'project', project.id);
-  writeStore(db);
-  res.status(201).json({ project });
+  try {
+    const stamp = Date.now();
+    const project = await getRepository().createProject({
+      id: `proj-${stamp}`,
+      title: parsed.data.title,
+      client: parsed.data.client,
+      type: parsed.data.type,
+      scope: parsed.data.scope,
+      status: 'DISCOVERY' as ProjectStatus,
+      assignee: parsed.data.assignee,
+      deadline: parsed.data.deadline,
+      milestones: [
+        { id: `ms-${stamp}-1`, title: 'Scope & Asset Audit', dueDate: parsed.data.deadline, completed: false },
+        { id: `ms-${stamp}-2`, title: '3D Modeling & Optimization', dueDate: parsed.data.deadline, completed: false },
+      ],
+    });
+    audit(req, 'project.created', 'project', project.id);
+    res.status(201).json({ project });
+  } catch (error) {
+    next(error);
+  }
 });
 
-crmRouter.patch('/projects/:id', requirePermission('projects:write'), (req, res) => {
+crmRouter.patch('/projects/:id', requirePermission('projects:write'), async (req, res, next) => {
   const parsed = ProjectUpdateSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid project update' });
     return;
   }
-  const db = readStore();
-  const project = db.projects.find((p) => p.id === req.params.id);
-  if (!project) {
-    res.status(404).json({ error: 'Project not found' });
-    return;
+  try {
+    const project = await getRepository().updateProject(req.params.id, parsed.data);
+    if (!project) {
+      res.status(404).json({ error: 'Project not found' });
+      return;
+    }
+    audit(req, 'project.updated', 'project', project.id);
+    res.json({ project });
+  } catch (error) {
+    next(error);
   }
-  if (parsed.data.status) project.status = parsed.data.status;
-  if (parsed.data.toggleMilestoneId) {
-    const milestone = project.milestones.find((ms) => ms.id === parsed.data.toggleMilestoneId);
-    if (milestone) milestone.completed = !milestone.completed;
-  }
-  audit(db, req, 'project.updated', 'project', project.id);
-  writeStore(db);
-  res.json({ project });
 });
 
-crmRouter.get('/quotations', requirePermission('quotations:read'), (_req, res) => {
-  const db = readStore();
-  res.json({ quotations: db.quotations });
+crmRouter.get('/quotations', requirePermission('quotations:read'), async (_req, res, next) => {
+  try {
+    res.json({ quotations: await getRepository().listQuotations() });
+  } catch (error) {
+    next(error);
+  }
 });
 
-crmRouter.post('/quotations', requirePermission('quotations:write'), (req, res) => {
+crmRouter.post('/quotations', requirePermission('quotations:write'), async (req, res, next) => {
   const parsed = QuotationCreateSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid quotation payload' });
     return;
   }
-  const db = readStore();
-  const quote = {
-    id: `quote-${Date.now()}`,
-    code: `SI-${new Date().getFullYear()}-${String(db.quotations.length + 105)}`,
-    clientName: parsed.data.clientName,
-    company: parsed.data.company,
-    currency: parsed.data.currency,
-    status: 'DRAFT' as const,
-    validUntil: parsed.data.validUntil,
-    items: parsed.data.items,
-    createdAt: new Date().toISOString(),
-  };
-  db.quotations.unshift(quote);
-  audit(db, req, 'quotation.created', 'quotation', quote.id);
-  writeStore(db);
-  res.status(201).json({ quotation: quote });
+  try {
+    const repo = getRepository();
+    const existing = await repo.listQuotations();
+    const quotation = await repo.createQuotation({
+      id: `quote-${Date.now()}`,
+      code: `SI-${new Date().getFullYear()}-${String(existing.length + 105)}`,
+      clientName: parsed.data.clientName,
+      company: parsed.data.company,
+      currency: parsed.data.currency,
+      status: 'DRAFT',
+      validUntil: parsed.data.validUntil,
+      items: parsed.data.items,
+      createdAt: new Date().toISOString(),
+    });
+    audit(req, 'quotation.created', 'quotation', quotation.id);
+    res.status(201).json({ quotation });
+  } catch (error) {
+    next(error);
+  }
 });
 
-crmRouter.patch('/quotations/:id', requirePermission('quotations:write'), (req, res) => {
+crmRouter.patch('/quotations/:id', requirePermission('quotations:write'), async (req, res, next) => {
   const status = z.enum(['DRAFT', 'SENT', 'APPROVED']).safeParse(req.body?.status);
   if (!status.success) {
     res.status(400).json({ error: 'Invalid quotation status' });
     return;
   }
-  const db = readStore();
-  const quotation = db.quotations.find((q) => q.id === req.params.id);
-  if (!quotation) {
-    res.status(404).json({ error: 'Quotation not found' });
-    return;
+  try {
+    const quotation = await getRepository().updateQuotationStatus(req.params.id, status.data);
+    if (!quotation) {
+      res.status(404).json({ error: 'Quotation not found' });
+      return;
+    }
+    audit(req, 'quotation.updated', 'quotation', quotation.id);
+    res.json({ quotation });
+  } catch (error) {
+    next(error);
   }
-  quotation.status = status.data;
-  audit(db, req, 'quotation.updated', 'quotation', quotation.id);
-  writeStore(db);
-  res.json({ quotation });
 });
+
+export type { LeadRecord };

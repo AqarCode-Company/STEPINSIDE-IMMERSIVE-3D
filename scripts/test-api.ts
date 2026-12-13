@@ -12,6 +12,9 @@ import path from 'node:path';
 
 const dataDir = mkdtempSync(path.join(tmpdir(), 'stepinside-test-'));
 process.env.NODE_ENV = 'test';
+// The suite always exercises the JSON repository so it never touches a real
+// database, even when .env.local points at one.
+delete process.env.DATABASE_URL;
 process.env.STEPINSIDE_DATA_DIR = dataDir;
 process.env.APP_URL = '';
 process.env.BOOTSTRAP_OWNER_EMAIL = '';
