@@ -40,6 +40,7 @@ import {
 } from '../components/ui';
 import { AdminAuthGate } from '../components/admin/AdminAuthGate';
 import { TeamPanel } from '../components/admin/TeamPanel';
+import { AssetUpload } from '../components/admin/AssetUpload';
 import type {
   AnalyticsSummary,
   LeadRecord,
@@ -965,6 +966,14 @@ const AdminConsole: React.FC = () => {
               {/* 3D ASSETS TAB */}
               {activeTab === 'assets' && (
                 <div className="space-y-5">
+                  {hasPermission('models:write') && (
+                    <AssetUpload
+                      onUploaded={(model) => {
+                        setModels((prev) => [model, ...prev]);
+                        void loadAllData();
+                      }}
+                    />
+                  )}
                   <div className="flex justify-between items-center">
                     <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                       3D Asset Repository ({storageMb} MB)
