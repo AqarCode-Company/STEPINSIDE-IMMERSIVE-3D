@@ -20,8 +20,8 @@ The repository is a single full-stack React + Express application. It has a subs
 | Database | Prisma PostgreSQL schema | Design-only until client, migrations, and runtime repository are added |
 | 3D assets | Demo models and metadata endpoints | No production binary upload/storage pipeline |
 | Commerce integrations | Embed snippets and written setup guidance | No vendor OAuth / webhook / catalog-sync implementation found |
-| CI | No GitHub Actions workflow present in the audited tree | Add automated lint/build checks |
-| Deployment | Express serves Vite `dist/` in production | Use a persistent Node service, not static-only hosting |
+| CI | No GitHub Actions workflow present in the audited tree | Add automated TypeScript validation/build checks |
+| Deployment | Express serves Vite `dist/` in production | Use a persistent Bun-compatible service, not static-only hosting |
 
 ## Critical blockers
 
@@ -57,7 +57,7 @@ This is unsafe for durable production operations because:
 
 ### P0 — Decide the production runtime and dependency strategy
 
-The production server serves the Vite `dist/` output through Express. Therefore the deployment must run the Node/Express process and the API on the same origin (or deliberately configure a separate API origin and CORS/security policy).
+The production server serves the Vite `dist/` output through Express. Therefore the deployment must run the Bun/Express process and the API on the same origin (or deliberately configure a separate API origin and CORS/security policy).
 
 The production `start` script now runs `bun server.ts` directly. The deployment image/service must therefore include the Bun runtime; a Node-only runtime is not compatible with this start command. The frontend `build` script runs Vite only and does not produce a standalone compiled Express bundle. Keep the runtime and build strategy explicit in the hosting configuration.
 
@@ -112,7 +112,7 @@ The current server has a small set of basic headers and a global JSON body limit
 
 | Integration | Why the application needs it | Current state | Owner decision / next action |
 |---|---|---|---|
-| Node hosting | Runs Express APIs and serves the built React app | Express production branch exists | Choose one persistent Bun-compatible service. Render, Railway, Fly.io, or Google Cloud Run are possible options; validate the final runtime and volume strategy |
+| Bun-compatible hosting | Runs Express APIs and serves the built React app | Express production branch exists | Choose one persistent Bun-compatible service. Render, Railway, Fly.io, or Google Cloud Run are possible options; validate the final runtime and volume strategy |
 | PostgreSQL | Durable leads, projects, quotations, users, CMS and asset metadata | Prisma schema only; not wired to runtime | Provision managed PostgreSQL, add `DATABASE_URL`, migrations, and Prisma-backed repositories |
 | Authentication / RBAC | Protects admin users, CRM and CMS mutations | Not implemented on the server | Choose managed auth or implement secure server sessions/JWT; define Owner, Admin, Sales, Project, Content and Media permissions |
 | Object storage + CDN | Stores GLB, glTF, USDZ, textures, thumbnails and inquiry attachments | Not implemented | Choose S3 or R2, private bucket policies, signed uploads and public/private delivery rules |
