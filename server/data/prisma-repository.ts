@@ -130,6 +130,8 @@ function toModelRecord(row: ModelRow): Model3DAsset {
     version: row.version,
     status: row.status as Model3DAsset['status'],
     updatedAt: row.updatedAt.toISOString(),
+    ...(row.objectKey ? { objectKey: row.objectKey } : {}),
+    ...(row.thumbnailUrl ? { thumbnailUrl: row.thumbnailUrl } : {}),
   };
 }
 
@@ -403,6 +405,8 @@ export class PrismaRepository implements Repository {
         compressionStatus: model.compressionStatus,
         version: model.version,
         status: model.status,
+        objectKey: model.objectKey ?? null,
+        thumbnailUrl: model.thumbnailUrl ?? null,
       },
     });
     return toModelRecord(row);

@@ -127,6 +127,9 @@ export interface Model3DAsset {
   version: string;
   status: 'PUBLISHED' | 'REVIEW' | 'DRAFT';
   updatedAt: string;
+  /** Object-storage key for the binary (GLB/glTF/USDZ), when one was uploaded. */
+  objectKey?: string;
+  thumbnailUrl?: string;
 }
 
 export interface LeadRecord {

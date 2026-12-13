@@ -2,6 +2,9 @@ import type { NextFunction, Request, Response } from 'express';
 import { randomUUID } from 'node:crypto';
 import { config, useSecureCookies } from '../config.ts';
 import { resolveSession, type AuthContext } from './service.ts';
+import { verifyNeonAuthToken } from './neon-auth.ts';
+import { getRepository } from '../data/index.ts';
+import { permissionsFor } from './rbac.ts';
 import { hasPermission, type Permission } from './rbac.ts';
 
 declare global {
@@ -48,7 +51,37 @@ export async function attachAuth(req: Request, _res: Response, next: NextFunctio
   const token = cookies[config.sessionCookieName];
   try {
     const auth = await resolveSession(token);
-    if (auth) req.auth = auth;
+    if (auth) {
+      req.auth = auth;
+      next();
+      return;
+    }
+
+    // No console session: accept a Neon Auth bearer token, but only as identity.
+    // The account row in this database still decides the role and permissions.
+    const header = req.headers.authorization;
+    if (header?.startsWith('Bearer ')) {
+      const identity = await verifyNeonAuthToken(header.slice(7).trim());
+      if (identity) {
+        const user = identity.emailVerified
+          ? await getRepository().findUserByEmail(identity.email)
+          : null;
+        if (user && user.isActive) {
+          req.auth = {
+            user,
+            session: {
+              id: `neon-auth:${identity.subject}`,
+              userId: user.id,
+              tokenHash: '',
+              createdAt: new Date().toISOString(),
+              expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+              lastSeenAt: new Date().toISOString(),
+            },
+            permissions: permissionsFor(user.role),
+          };
+        }
+      }
+    }
     next();
   } catch (error) {
     next(error);

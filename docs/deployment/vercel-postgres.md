@@ -22,6 +22,16 @@ Preview). Never commit them.
 | `TRUST_PROXY` | optional | Set `true` behind Vercel's proxy so client IPs are read correctly. |
 | `RESEND_API_KEY` | optional | Transactional email (password recovery). Without it, messages are kept in an in-memory outbox and never delivered. |
 | `RESEND_FROM` | optional | Sender, e.g. `StepInside <no-reply@stepinside.me>`; the domain must be verified in Resend. |
+| `AWS_ACCESS_KEY_ID` | yes (uploads) | Neon Object Storage branch credential. |
+| `AWS_SECRET_ACCESS_KEY` | yes (uploads) | Neon Object Storage secret. |
+| `AWS_ENDPOINT_URL_S3` | yes (uploads) | Branch storage endpoint, e.g. `https://<branch>.storage.<region>.aws.neon.tech`. |
+| `AWS_REGION` | yes (uploads) | Storage region. |
+| `S3_BUCKET` | optional | Bucket name, default `uploads`. |
+| `NEON_AUTH_BASE_URL` | yes (SSO) | Neon Auth base URL, e.g. `https://<branch>.neonauth.<region>.aws.neon.tech/neondb/auth`. |
+| `NEON_AUTH_JWKS_URL` | yes (SSO) | Neon Auth JWKS endpoint used to verify session JWTs. |
+
+`neon deploy` writes the storage and auth variables into `.env.local` locally and
+prints the same set that has to be pasted into Vercel.
 
 Without `BOOTSTRAP_OWNER_*`, the server prints a one-time setup token to the
 function log on first start; open `/admin` and paste it to create the owner.
@@ -67,3 +77,22 @@ database. Without `DATABASE_URL` the app falls back to the JSON store in
 `data/stepinside-store.json`, which is single-process only and must never back a
 production deployment. `bun run test` always uses the JSON store so the suite
 never touches a real database.
+
+## Neon services used
+
+| Service | What it does here |
+|---|---|
+| Postgres | All CRM data (leads, projects, quotations, accounts, sessions, audit). |
+| Object Storage | Private `uploads` bucket for GLB/glTF/USDZ binaries, textures and thumbnails. The browser uploads straight to the bucket through a presigned PUT; the API verifies the object and records its key. Downloads use short-lived presigned GETs. Nothing is public. |
+| Neon Auth | Identity provider for console users: sign-up, sign-in, sessions and 15-minute EdDSA session JWTs. The API accepts a `Authorization: Bearer <jwt>` in place of a console cookie, but the role and permissions still come from this application's `User` row, so Neon Auth never grants access by itself and an unverified email is refused. |
+| Data API | Not used. It exposes SQL over HTTP to browsers; every read here goes through the permission-checked API instead, so enabling it would widen the attack surface without adding a capability. |
+
+## 3D asset upload flow
+
+1. `POST /api/uploads/presign` (needs `models:write`) validates content type and
+   size and returns a presigned PUT valid for 10 minutes.
+2. The browser PUTs the file straight to object storage.
+3. `POST /api/uploads/complete` checks the object exists, reads its real size and
+   creates the asset row with `objectKey`, status `REVIEW`.
+4. `GET /api/uploads/link?key=...` (needs `models:read`) returns a presigned GET
+   valid for 15 minutes.

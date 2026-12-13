@@ -10,6 +10,7 @@ import { crmRouter } from './routes/crm.ts';
 import { assetsRouter } from './routes/assets.ts';
 import { contentRouter } from './routes/content.ts';
 import { analyticsRouter } from './routes/analytics.ts';
+import { uploadsRouter } from './routes/uploads.ts';
 import { errorHandler, notFoundApi } from './http/errors.ts';
 
 export interface CreateAppOptions {
@@ -42,6 +43,7 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Express
   app.use('/api', assetsRouter);
   app.use('/api', contentRouter);
   app.use('/api', analyticsRouter);
+  app.use('/api', uploadsRouter);
   app.use('/api', notFoundApi);
 
   const serveFrontend = options.serveFrontend ?? true;
