@@ -9,7 +9,7 @@
     "start": "bun server.ts",
     "preview": "vite preview",
     "clean": "node -e \"for (const p of [\u0027dist\u0027, \u0027server.js\u0027]) require(\u0027node:fs\u0027).rmSync(p, { recursive: true, force: true })\"",
-    "lint": "tsc --noEmit"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
