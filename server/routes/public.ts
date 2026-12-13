@@ -39,10 +39,6 @@ const leadLimiter = rateLimit({ windowMs: 60_000, max: 10 });
 const newsletterLimiter = rateLimit({ windowMs: 60_000, max: 5 });
 const analyticsLimiter = rateLimit({ windowMs: 60_000, max: 120 });
 
-publicRouter.get('/health', (_req, res) => {
-  res.json({ status: 'ok', time: new Date().toISOString() });
-});
-
 // Public bootstrap payload: published content only. No CRM or internal records.
 publicRouter.get('/bootstrap', async (_req, res, next) => {
   try {

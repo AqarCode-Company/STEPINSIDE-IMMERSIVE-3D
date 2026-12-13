@@ -96,3 +96,32 @@ never touches a real database.
    creates the asset row with `objectKey`, status `REVIEW`.
 4. `GET /api/uploads/link?key=...` (needs `models:read`) returns a presigned GET
    valid for 15 minutes.
+
+## Monitoring and backups
+
+**Health probe.** `GET /api/health` runs a real query against Postgres and
+reports whether object storage is configured, returning 503 when the database is
+unreachable. Point an uptime checker at it; Vercel also records every function
+invocation with its status, duration and the `X-Request-Id` the API puts on each
+response, so a failing request in the browser can be traced in the logs.
+
+**Error visibility.** Unhandled API errors return a JSON body with the request
+id and log one line with the method, path, request id and message. No stack
+trace or secret is returned to the browser in production.
+
+**Backups.** `GET /api/cron/backup` writes a JSON snapshot of the business
+tables (accounts with password hashes redacted, leads, projects, quotations, 3D
+assets, audit log) into the `uploads` bucket under `backups/<date>/`. Vercel Cron
+calls it daily at 03:00 UTC; the route only answers to
+`Authorization: Bearer $CRON_SECRET` and returns 503 when `CRON_SECRET` is unset,
+so it can never be an open endpoint. Set `CRON_SECRET` in the project's
+environment variables.
+
+A manual snapshot is available to owners at `POST /api/admin/backup`, which
+returns the object key and a one-hour download link.
+
+**Restore.** The snapshot is plain JSON per table. To restore, read the object
+from the bucket and insert the rows with `prisma db seed`-style scripts or the
+Prisma client; Neon's own point-in-time restore is the faster path for a whole
+branch (Console → branch → Restore), and `neon branches create --parent
+production` gives an instant copy to inspect before restoring.
