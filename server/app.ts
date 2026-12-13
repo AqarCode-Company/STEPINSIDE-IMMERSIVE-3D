@@ -12,6 +12,7 @@ import { contentRouter } from './routes/content.ts';
 import { analyticsRouter } from './routes/analytics.ts';
 import { uploadsRouter } from './routes/uploads.ts';
 import { opsRouter } from './routes/ops.ts';
+import { integrationsRouter } from './routes/integrations.ts';
 import { errorHandler, notFoundApi } from './http/errors.ts';
 
 export interface CreateAppOptions {
@@ -34,7 +35,16 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Express
   app.set('trust proxy', config.trustProxy ? 1 : false);
 
   app.use(securityHeaders);
-  app.use(express.json({ limit: '1mb' }));
+  app.use(
+    express.json({
+      limit: '1mb',
+      verify: (req, _res, buf) => {
+        // Keep the raw body so webhook signatures can be checked against exactly
+        // the bytes the store sent.
+        (req as unknown as { rawBody?: Buffer }).rawBody = Buffer.from(buf);
+      },
+    })
+  );
   app.use(attachAuth);
   app.use(requireSameOrigin);
 
@@ -46,6 +56,7 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Express
   app.use('/api', analyticsRouter);
   app.use('/api', uploadsRouter);
   app.use('/api', opsRouter);
+  app.use('/api', integrationsRouter);
   app.use('/api', notFoundApi);
 
   const serveFrontend = options.serveFrontend ?? true;

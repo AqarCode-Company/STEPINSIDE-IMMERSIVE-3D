@@ -125,3 +125,23 @@ from the bucket and insert the rows with `prisma db seed`-style scripts or the
 Prisma client; Neon's own point-in-time restore is the faster path for a whole
 branch (Console → branch → Restore), and `neon branches create --parent
 production` gives an instant copy to inspect before restoring.
+
+## Store connectors
+
+`POST /api/webhooks/:platform/:store` receives Salla, Shopify and WooCommerce
+webhooks. Each connected store is a row in `Integration` with its own webhook
+secret; the raw request body is verified before anything is written
+(base64 HMAC-SHA256 in `X-Shopify-Hmac-Sha256` and `X-WC-Webhook-Signature`, hex
+HMAC-SHA256 in `X-Salla-Signature`). A bad signature gets 401 and is recorded as
+`REJECTED`; a valid one is stored as `IntegrationEvent` and, for order topics,
+becomes a lead in the CRM with the store as its source.
+
+Owners connect a store from the console or with
+`POST /api/integrations` (platform, label, store domain, webhook secret).
+`GET /api/embeds/:slug` returns the embed snippet for a product page.
+
+What still needs the merchant: installing the app in the store (Salla app review,
+a Shopify custom app token, or WooCommerce → Settings → Advanced → Webhooks
+pointing at this endpoint) and registering the webhook secret. Until that is done
+on a real store, the receiving and mapping half is what this application owns,
+and it is tested with generated signatures rather than live traffic.

@@ -309,6 +309,43 @@ model NewsletterSubscriber {
   createdAt DateTime @default(now())
 }
 
+enum IntegrationPlatform {
+  SALLA
+  SHOPIFY
+  WOOCOMMERCE
+}
+
+/// A merchant store connected to this CRM. Credentials stay server-side; the
+/// secret is only used to verify inbound webhook signatures.
+model Integration {
+  id          String              @id @default(cuid())
+  platform    IntegrationPlatform
+  label       String
+  storeDomain String
+  webhookSecret String
+  accessToken String?
+  isActive    Boolean             @default(true)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  events      IntegrationEvent[]
+
+  @@unique([platform, storeDomain])
+}
+
+/// Raw inbound webhook, kept so a failed mapping can be replayed.
+model IntegrationEvent {
+  id            String      @id @default(cuid())
+  integrationId String
+  integration   Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  topic         String
+  signatureOk   Boolean
+  status        String      @default("RECEIVED")
+  payload       Json
+  createdAt     DateTime    @default(now())
+
+  @@index([integrationId, createdAt])
+}
+
 /// Operational key/value state (e.g. the one-time first-run setup token hash).
 model SiteSetting {
   key       String   @id
