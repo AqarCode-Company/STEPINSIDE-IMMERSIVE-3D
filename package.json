@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build",
-    "start": "tsx server.ts",
+    "start": "bun server.ts",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "node -e \"for (const p of [\u0027dist\u0027, \u0027server.js\u0027]) require(\u0027node:fs\u0027).rmSync(p, { recursive: true, force: true })\"",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
