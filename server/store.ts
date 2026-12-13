@@ -486,8 +486,8 @@ const INITIAL_STORE: StoreSchema = {
         ar: 'ما هي منصات التجارة الإلكترونية التي يتكامل معها StepInside؟',
       },
       answer: {
-        en: 'StepInside provides a verified merchant integration for Salla alongside embeddable WebGL snippets and REST APIs compatible with Shopify, WooCommerce, and custom React or Angular storefronts.',
-        ar: 'توفر StepInside تكاملاً موثقاً مع منصة سلة، إلى جانب كود تضمين وواجهات API متوافقة مع Shopify و WooCommerce والمتاجر المخصصة.',
+        en: 'StepInside currently provides embeddable WebGL snippets and REST API guidance for Shopify, WooCommerce, Salla, and custom React or Angular storefronts. Full vendor OAuth, webhook, and catalog synchronization are not included yet.',
+        ar: 'توفر StepInside حالياً أكواد تضمين WebGL وإرشادات استخدام REST API مع Shopify وWooCommerce وسلة والمتاجر المخصصة. لا تتضمن المنصة بعد تكاملاً كاملاً لتسجيل الدخول لدى مزودي الخدمة أو Webhooks أو مزامنة الكتالوج.',
       },
     },
     {
