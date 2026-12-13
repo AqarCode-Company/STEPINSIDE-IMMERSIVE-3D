@@ -33,7 +33,7 @@ The development command starts the Express server and mounts Vite middleware. Th
 | Command | Purpose |
 |---|---|
 | `bun run dev` | Start Express + Vite middleware for local development |
-| `bun run lint` | Run TypeScript validation (`tsc --noEmit`) |
+| `bun run typecheck` | Run TypeScript validation (`tsc --noEmit`) |
 | `bun run build` | Build the frontend into `dist/` |
 | `bun run start` | Start the Express server; in production it serves the built `dist/` directory |
 | `bun run preview` | Preview the Vite frontend only; it does **not** start the Express API |
@@ -42,7 +42,7 @@ The development command starts the Express server and mounts Vite middleware. Th
 For a full-stack production smoke test, run the build first and then start the Express application:
 
 ```bash
-bun run lint
+bun run typecheck
 bun run build
 NODE_ENV=production bun run start
 ```
