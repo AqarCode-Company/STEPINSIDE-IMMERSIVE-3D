@@ -11,7 +11,7 @@ A bilingual (English / Arabic) web experience for interactive 3D product visuali
 | Frontend | React 19, TypeScript, Vite |
 | Styling / motion | Tailwind CSS v4, Motion |
 | 3D / AR | Three.js, WebGL, browser AR capability detection |
-| HTTP server | Express 4 with TypeScript / tsx |
+| HTTP server | Express 4; Bun production runtime; tsx for development |
 | Request validation | Zod |
 | Current persistence | File-backed JSON store at `data/stepinside-store.json` |
 | Database design | PostgreSQL Prisma schema at `prisma/schema.prisma` (not wired into runtime yet) |
