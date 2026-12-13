@@ -486,8 +486,8 @@ const INITIAL_STORE: StoreSchema = {
         ar: 'ما هي منصات التجارة الإلكترونية التي يتكامل معها StepInside؟',
       },
       answer: {
-        en: 'StepInside provides a verified merchant integration for Salla alongside embeddable WebGL snippets and REST APIs compatible with Shopify, WooCommerce, and custom React or Angular storefronts.',
-        ar: 'توفر StepInside تكاملاً موثقاً مع منصة سلة، إلى جانب كود تضمين وواجهات API متوافقة مع Shopify و WooCommerce والمتاجر المخصصة.',
+        en: 'StepInside currently provides embeddable WebGL snippets and REST API guidance for Shopify, WooCommerce, Salla, and custom React or Angular storefronts. Full vendor OAuth, webhook, and catalog synchronization are not included yet.',
+        ar: 'توفر StepInside حالياً أكواد تضمين WebGL وإرشادات استخدام REST API مع Shopify وWooCommerce وسلة والمتاجر المخصصة. لا تتضمن المنصة بعد تكاملاً كاملاً لتسجيل الدخول لدى مزودي الخدمة أو Webhooks أو مزامنة الكتالوج.',
       },
     },
     {
@@ -620,9 +620,13 @@ function ensureStore(): StoreSchema {
   try {
     const raw = fs.readFileSync(STORE_PATH, 'utf-8');
     return JSON.parse(raw) as StoreSchema;
-  } catch {
-    fs.writeFileSync(STORE_PATH, JSON.stringify(INITIAL_STORE, null, 2), 'utf-8');
-    return structuredClone(INITIAL_STORE);
+  } catch (error) {
+    // Never overwrite an unreadable store with demo data: that can destroy real
+    // leads, projects, quotations, and analytics during a transient failure.
+    throw new Error(
+      `Unable to read the application store at "${STORE_PATH}". The file was preserved; restore it from a valid backup before retrying.`,
+      { cause: error }
+    );
   }
 }
 

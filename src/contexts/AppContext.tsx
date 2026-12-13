@@ -224,7 +224,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const trackEvent = useCallback(
     (eventName: string, metadata?: Record<string, unknown>) => {
-      if (cookieConsent === 'declined') return;
+      if (cookieConsent !== 'accepted') return;
       const isMobile = window.innerWidth < 768;
       fetch('/api/analytics/events', {
         method: 'POST',
