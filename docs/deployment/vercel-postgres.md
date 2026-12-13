@@ -20,8 +20,9 @@ Preview). Never commit them.
 | `BOOTSTRAP_OWNER_NAME` | optional | Display name for the first owner. |
 | `SESSION_TTL_HOURS` | optional | Session lifetime, default `12`. |
 | `TRUST_PROXY` | optional | Set `true` behind Vercel's proxy so client IPs are read correctly. |
-| `RESEND_API_KEY` | optional | Transactional email (password recovery). Without it, messages are kept in an in-memory outbox and never delivered. |
-| `RESEND_FROM` | optional | Sender, e.g. `StepInside <no-reply@stepinside.me>`; the domain must be verified in Resend. |
+| `RESEND_API_KEY` | optional | Transactional email: lead notifications and password recovery. Without it, messages are kept in an in-memory outbox and never delivered. |
+| `RESEND_FROM` | optional | Sender. Currently Resend's test sender, `StepInside <onboarding@resend.dev>`. |
+| `LEAD_NOTIFICATION_EMAIL` | optional | Where new-lead emails go; defaults to the console owner address. |
 | `AWS_ACCESS_KEY_ID` | yes (uploads) | Neon Object Storage branch credential. |
 | `AWS_SECRET_ACCESS_KEY` | yes (uploads) | Neon Object Storage secret. |
 | `AWS_ENDPOINT_URL_S3` | yes (uploads) | Branch storage endpoint, e.g. `https://<branch>.storage.<region>.aws.neon.tech`. |
@@ -145,3 +146,21 @@ a Shopify custom app token, or WooCommerce → Settings → Advanced → Webhook
 pointing at this endpoint) and registering the webhook secret. Until that is done
 on a real store, the receiving and mapping half is what this application owns,
 and it is tested with generated signatures rather than live traffic.
+
+## Email
+
+Two messages are wired: a new-inquiry notification to `LEAD_NOTIFICATION_EMAIL`
+whenever the public contact form is submitted, and the password-recovery link.
+Both are best-effort - a mail failure is logged and never fails the visitor's
+submission or the recovery request.
+
+The deployment currently sends from Resend's test sender
+(`onboarding@resend.dev`) in test mode. Resend only delivers test-mode mail to
+the address that owns the account, so both messages are proven against
+`aqarcodecompany@gmail.com`. Confirmed by the provider: message
+`01a26d92-faf1-72ca-8c7b-af1e52411824` (new inquiry) and
+`01a26d92-fcec-7588-9459-623007b3b0f1` (password reset) both report `delivered`.
+
+**One-line switch at launch:** verify a domain in Resend, then set
+`RESEND_FROM="StepInside <no-reply@your-domain>"` and redeploy. Nothing else
+changes - recipients stop being limited to the account owner at that point.
