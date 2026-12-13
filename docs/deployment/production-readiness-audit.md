@@ -50,7 +50,7 @@ This is unsafe for durable production operations because:
 - local filesystem persistence can be ephemeral on hosted/container platforms;
 - multiple application instances do not share one consistent store;
 - concurrent writes can overwrite one another;
-- a parse/read failure currently causes the store to be recreated from the initial seed;
+- a malformed or unreadable store must fail closed and be restored from backup; it must never be silently replaced with demo data;
 - deploys can accidentally ship sample CRM information into the live admin.
 
 **Required work:** add `@prisma/client`, Prisma CLI/scripts, versioned migrations, a database-backed repository/service layer, a deliberate seed command, and managed PostgreSQL. Add automated backup/restore checks before storing real customer data.
@@ -59,7 +59,7 @@ This is unsafe for durable production operations because:
 
 The production server serves the Vite `dist/` output through Express. Therefore the deployment must run the Node/Express process and the API on the same origin (or deliberately configure a separate API origin and CORS/security policy).
 
-The current `start` script runs `tsx server.ts`, while `tsx` is a development dependency. A deployment that installs production dependencies only can fail at startup. The frontend `build` script runs Vite only; it does not compile the Express server. Before using a production-only install, bundle/compile the server or intentionally retain the runtime needed by the start command.
+The production `start` script now runs `bun server.ts` directly. The deployment image/service must therefore include the Bun runtime; a Node-only runtime is not compatible with this start command. The frontend `build` script runs Vite only and does not produce a standalone compiled Express bundle. Keep the runtime and build strategy explicit in the hosting configuration.
 
 `bun run preview` is Vite's frontend preview server; it does not run the Express API and is not a full-stack production test.
 
@@ -71,7 +71,7 @@ The current lead form submits an `attachmentName` string; it does not upload the
 
 ### P1 — Correct analytics consent behavior
 
-The current `trackEvent` function stops sending events only when consent is `declined`; it still sends events while consent is `null` (before a visitor has chosen). If analytics are intended to be consent-gated, change the condition so events are sent only after explicit acceptance, and verify the behavior with automated tests and the applicable privacy policy.
+The frontend `trackEvent` now sends events only when the visitor has explicitly accepted consent; `null` (no choice yet) and `declined` both stop browser-side tracking. This is a client behavior guard, not proof that the public analytics endpoint can independently verify consent. Add automated tests for all three consent states and confirm the applicable privacy policy before launch.
 
 ### P1 — Remove demo data before production
 
@@ -153,7 +153,8 @@ Do not deploy this as a static-only site while relying on the current Express en
 - [ ] Implement object storage and actual upload flows for 3D models and attachments.
 - [ ] Configure transactional email and verify domain DNS records.
 - [ ] Configure all deployment secrets in the host's secret manager.
-- [ ] Fix and test analytics consent behavior.
+- [x] Update browser tracking to require explicit acceptance.
+- [ ] Add automated consent-state tests and review the public analytics ingestion endpoint.
 - [ ] Add rate limits, monitoring, logs, backups and restore procedure.
 - [ ] Run lint, production build, API tests, end-to-end smoke tests, accessibility checks and mobile/AR device tests.
 - [ ] Verify canonical URLs, sitemap, robots, privacy policy and cookie behavior on the production domain.
