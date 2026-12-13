@@ -19,7 +19,7 @@ A bilingual (English / Arabic) web experience for interactive 3D product visuali
 
 ## Quick start
 
-Use a Node.js version supported by the installed Vite release and install Bun.
+Install the Bun runtime version used by CI. Vite 8 also requires a supported Node.js version for its build tooling.
 
 ```bash
 bun install --frozen-lockfile
@@ -47,7 +47,7 @@ bun run build
 NODE_ENV=production bun run start
 ```
 
-The current `start` script uses `tsx`, which is declared as a development dependency. Do not install production dependencies only until the server is compiled or the runtime dependency strategy is corrected.
+The production `start` script runs `bun server.ts` directly, so the deployment image/service must include the Bun runtime. `tsx` remains a development-only tool for the Vite middleware workflow. Do not deploy this service to a Node-only runtime without changing and validating the server start strategy.
 
 ## Repository map
 
