@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { getRepository } from '../data/index.ts';
+import { config } from '../config.ts';
+import { sendMail } from '../mailer.ts';
 import { rateLimit } from '../rate-limit.ts';
 import type { LeadStatus } from '../../src/types/platform.ts';
 
@@ -86,6 +88,23 @@ publicRouter.post('/leads', leadLimiter, async (req, res, next) => {
   };
   try {
     await repo.createLead(newLead);
+    // Notify the team. A mail failure must never fail the visitor's submission.
+    if (config.leadNotificationEmail) {
+      void sendMail({
+        to: config.leadNotificationEmail,
+        subject: `New inquiry: ${newLead.company} (${newLead.serviceOfInterest})`,
+        text: [
+          `${newLead.name} <${newLead.email}> - ${newLead.phone}`,
+          `${newLead.company}, ${newLead.country} - ${newLead.industry}`,
+          `Interested in: ${newLead.serviceOfInterest}`,
+          `Budget: ${newLead.budgetRange || 'not stated'} - Timeline: ${newLead.timeline}`,
+          '',
+          newLead.projectDescription,
+          '',
+          `Lead id ${newLead.id} - open the console at ${config.appUrl || ''}/admin`,
+        ].join('\n'),
+      }).catch((error) => console.error('[mailer] lead notification failed', error));
+    }
     await repo.recordEvent({
       eventName: 'lead_submitted',
       route: '/contact',

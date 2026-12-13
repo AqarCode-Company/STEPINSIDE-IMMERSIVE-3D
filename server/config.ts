@@ -16,6 +16,13 @@ export const config = {
   bootstrapOwnerPassword: process.env.BOOTSTRAP_OWNER_PASSWORD || '',
   bootstrapOwnerName: process.env.BOOTSTRAP_OWNER_NAME || 'StepInside Owner',
   publicApiLimitPerMinute: Number(process.env.PUBLIC_API_LIMIT_PER_MINUTE || 30),
+  // Where new-lead notifications go. Falls back to the console owner address.
+  leadNotificationEmail: (
+    process.env.LEAD_NOTIFICATION_EMAIL ||
+    process.env.BOOTSTRAP_OWNER_EMAIL ||
+    ''
+  ).trim().toLowerCase(),
+  resendFrom: process.env.RESEND_FROM || 'StepInside <onboarding@resend.dev>',
 };
 
 /** Cookies are only sent over HTTPS once the app is served from an https origin. */

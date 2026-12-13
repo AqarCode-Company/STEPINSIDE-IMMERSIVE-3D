@@ -7,6 +7,8 @@ export interface MailMessage {
 export interface MailResult {
   delivered: boolean;
   provider: 'resend' | 'outbox';
+  /** Provider message id, so delivery can be checked afterwards. */
+  id?: string;
   error?: string;
 }
 
@@ -23,7 +25,7 @@ export function clearOutbox(): void {
 
 export async function sendMail(message: MailMessage): Promise<MailResult> {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM || 'StepInside <noreply@stepinside.me>';
+  const from = process.env.RESEND_FROM || 'StepInside <onboarding@resend.dev>';
 
   if (!apiKey) {
     outbox.push({ ...message, sentAt: new Date().toISOString() });
@@ -48,7 +50,9 @@ export async function sendMail(message: MailMessage): Promise<MailResult> {
       console.error(`[mailer] Resend rejected the message: ${res.status} ${detail.slice(0, 300)}`);
       return { delivered: false, provider: 'resend', error: `resend_${res.status}` };
     }
-    return { delivered: true, provider: 'resend' };
+    const payload = (await res.json().catch(() => ({}))) as { id?: string };
+    console.log(`[mailer] Resend accepted message ${payload.id ?? '(no id)'} for ${message.to}`);
+    return { delivered: true, provider: 'resend', ...(payload.id ? { id: payload.id } : {}) };
   } catch (error) {
     console.error('[mailer] Resend request failed', error);
     return { delivered: false, provider: 'resend', error: 'network_error' };
