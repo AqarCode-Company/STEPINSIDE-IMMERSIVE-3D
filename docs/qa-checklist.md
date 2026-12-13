@@ -25,6 +25,7 @@ Date: 2026-12-13
 | 3D Assets: upload panel, file picker, upload to storage, row appears | pass (real 27-byte GLB uploaded, key recorded, then removed) |
 | Team & Access: add-member form, account list, role select, disable | pass |
 | Mobile 390x844: navigation stacks, forms go single column, no horizontal overflow | pass |
+| Arabic RTL: whole layout flips, console navigation and consent bar translated | pass |
 | Browser console during the sweep | no errors |
 
 ## API behaviour verified on production
@@ -35,7 +36,6 @@ Date: 2026-12-13
 
 ## Not verified
 
-- Arabic RTL toggle: the language control was not reached during the sweep.
 - Keyboard-only navigation and screen-reader pass.
 - Real iOS/Android AR handoff (`model-viewer`/Quick Look) on a physical device.
 - A live store install for Salla, Shopify or WooCommerce: needs a merchant account.
