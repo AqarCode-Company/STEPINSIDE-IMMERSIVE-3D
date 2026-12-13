@@ -496,7 +496,7 @@ export const InfiniteMarquee: React.FC<InfiniteMarqueeProps> = ({
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300"
           >
             <span>{item.label}</span>
-            {item.tag && <span className="font-mono text-[10px] text-slate-400">{item.tag}</span>}
+            {item.tag && <span className="font-mono text-[10px] text-slate-500">{item.tag}</span>}
           </div>
         ))}
       </div>
@@ -513,7 +513,7 @@ export const InfiniteMarquee: React.FC<InfiniteMarqueeProps> = ({
           <span className="h-1.5 w-1.5 rounded-full bg-blue-600/80 dark:bg-blue-400/80" aria-hidden="true" />
           <span>{item.label}</span>
           {item.tag && (
-            <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">{item.tag}</span>
+            <span className="font-mono text-[10px] text-slate-500 dark:text-slate-500">{item.tag}</span>
           )}
         </div>
       ))}

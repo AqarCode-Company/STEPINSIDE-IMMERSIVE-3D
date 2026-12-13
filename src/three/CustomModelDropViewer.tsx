@@ -690,7 +690,7 @@ export const CustomModelDropViewer: React.FC<CustomModelDropViewerProps> = ({
       {webglError && (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 text-slate-200 p-6 text-center gap-3 z-30">
           <StatusLabel tone="danger" label={locale === 'ar' ? 'تعذر تشغيل WebGL' : 'WebGL context unavailable'} />
-          <p className="text-xs text-slate-400 max-w-sm">
+          <p className="text-xs text-slate-500 max-w-sm">
             {locale === 'ar'
               ? 'يرجى تحديث الصفحة أو التأكد من دعم المتصفح لتسريع الرسوميات ثلاثية الأبعاد.'
               : 'Please refresh or enable WebGL to run the client-side GLB asset inspector.'}

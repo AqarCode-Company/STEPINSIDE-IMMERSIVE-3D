@@ -21,9 +21,9 @@ export const WorkspaceToolbar: React.FC = () => {
             onClick={() => setSearchOpen(true)}
             className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 cursor-pointer"
           >
-            <Search className="w-3.5 h-3.5 text-slate-400" />
+            <Search className="w-3.5 h-3.5 text-slate-500" />
             <span>{t.global.searchTrigger}</span>
-            <span className="font-mono text-[10px] text-slate-400 hidden sm:inline">⌘K</span>
+            <span className="font-mono text-[10px] text-slate-500 hidden sm:inline">⌘K</span>
           </button>
 
           <SegmentedControl

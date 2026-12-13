@@ -148,7 +148,7 @@ export const TeamPanel: React.FC = () => {
                     {user.id === auth?.id ? ' (you)' : ''}
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{user.email}</p>
-                  <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-500">
                     {user.lastLoginAt ? `Last sign-in ${new Date(user.lastLoginAt).toLocaleString()}` : 'Never signed in'}
                   </p>
                 </div>

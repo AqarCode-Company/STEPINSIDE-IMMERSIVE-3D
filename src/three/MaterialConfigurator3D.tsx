@@ -566,7 +566,7 @@ export const MaterialConfigurator3D: React.FC<MaterialConfigurator3DProps> = ({
       {webglError && (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 text-slate-200 p-6 text-center gap-3 z-30">
           <StatusLabel tone="danger" label={locale === 'ar' ? 'تعذر تشغيل WebGL' : 'WebGL context unavailable'} />
-          <p className="text-xs text-slate-400 max-w-sm">
+          <p className="text-xs text-slate-500 max-w-sm">
             {locale === 'ar'
               ? 'يرجى تحديث الصفحة أو التأكد من دعم المتصفح لتسريع الرسوميات ثلاثية الأبعاد.'
               : 'Please refresh or enable hardware graphics acceleration to preview the 3D configurator.'}
@@ -636,7 +636,7 @@ export const MaterialConfigurator3D: React.FC<MaterialConfigurator3DProps> = ({
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[11px] text-slate-300">
                   <span className="font-semibold">{locale === 'ar' ? '١. الهيكل الخشبي/المعدني' : '1. Frame & Chassis'}</span>
-                  <span className="text-slate-400">
+                  <span className="text-slate-500">
                     {FRAME_SWATCHES.find((s) => s.id === frameId)?.[locale === 'ar' ? 'labelAr' : 'labelEn']}
                   </span>
                 </div>
@@ -663,7 +663,7 @@ export const MaterialConfigurator3D: React.FC<MaterialConfigurator3DProps> = ({
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[11px] text-slate-300">
                   <span className="font-semibold">{locale === 'ar' ? '٢. التنجيد والقماش' : '2. Upholstery & Surface'}</span>
-                  <span className="text-slate-400">
+                  <span className="text-slate-500">
                     {FABRIC_SWATCHES.find((s) => s.id === fabricId)?.[locale === 'ar' ? 'labelAr' : 'labelEn']}
                   </span>
                 </div>
@@ -690,7 +690,7 @@ export const MaterialConfigurator3D: React.FC<MaterialConfigurator3DProps> = ({
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[11px] text-slate-300">
                   <span className="font-semibold">{locale === 'ar' ? '٣. الإكسسوار المعدني' : '3. Hardware & Trim'}</span>
-                  <span className="text-slate-400">
+                  <span className="text-slate-500">
                     {TRIM_SWATCHES.find((s) => s.id === trimId)?.[locale === 'ar' ? 'labelAr' : 'labelEn']}
                   </span>
                 </div>

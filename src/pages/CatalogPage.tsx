@@ -114,6 +114,7 @@ export const CatalogPage: React.FC = () => {
       <div>
         <Breadcrumb items={[{ label: t.nav.home, onClick: () => navigate('home') }, { label: t.nav.catalog }]} />
         <SectionHeading
+          level={1}
           title={locale === 'ar' ? 'مكتبة الأصول ثلاثية الأبعاد ومعاينة التضمين' : '3D Asset Catalog & Embed Showcase'}
           subtitle={
             locale === 'ar'

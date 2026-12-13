@@ -87,14 +87,14 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(
     return (
       <div className={`relative flex items-center ${containerClassName}`}>
         {leftIcon && (
-          <span className="pointer-events-none absolute start-3 flex items-center text-slate-400">
+          <span className="pointer-events-none absolute start-3 flex items-center text-slate-500">
             {leftIcon}
           </span>
         )}
         <input
           ref={ref}
           {...props}
-          className={`w-full rounded-lg border bg-white dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:opacity-50 ${heightClass} ${paddingStart} ${paddingEnd} ${
+          className={`w-full rounded-lg border bg-white dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-500 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:opacity-50 ${heightClass} ${paddingStart} ${paddingEnd} ${
             error
               ? 'border-red-500 dark:border-red-500'
               : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
@@ -142,7 +142,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
           type="button"
           onClick={() => onChange('')}
           aria-label="Clear search"
-          className="p-0.5 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+          className="p-0.5 rounded text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />
         </button>
@@ -160,7 +160,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     <textarea
       ref={ref}
       {...props}
-      className={`w-full rounded-lg border bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:opacity-50 ${
+      className={`w-full rounded-lg border bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-500 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:opacity-50 ${
         error
           ? 'border-red-500 dark:border-red-500'
           : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
@@ -304,16 +304,20 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
   sliderWidthClass = 'w-full',
   className = '',
 }) => {
+  // Fall back to a generated id so the <label> always points at the slider;
+  // without it screen readers announce an unnamed range control.
+  const generatedId = React.useId();
+  const sliderId = id || `range-${generatedId}`;
   const formatted = formatValue ? formatValue(value) : String(value);
 
   if (layout === 'inline') {
     return (
       <div className={`flex items-center gap-1.5 text-xs ${className}`}>
-        <label htmlFor={id} className="text-slate-600 dark:text-slate-300 whitespace-nowrap">
+        <label htmlFor={sliderId} className="text-slate-600 dark:text-slate-300 whitespace-nowrap">
           {label}
         </label>
         <input
-          id={id}
+          id={sliderId}
           type="range"
           min={min}
           max={max}
@@ -332,13 +336,13 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
   return (
     <div className={`space-y-1.5 ${className}`}>
       <div className="flex items-center justify-between text-xs">
-        <label htmlFor={id} className="font-medium text-slate-700 dark:text-slate-300">
+        <label htmlFor={sliderId} className="font-medium text-slate-700 dark:text-slate-300">
           {label}
         </label>
         <span className="font-mono text-slate-500 dark:text-slate-400 tabular-nums">{formatted}</span>
       </div>
       <input
-        id={id}
+        id={sliderId}
         type="range"
         min={min}
         max={max}

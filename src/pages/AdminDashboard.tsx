@@ -811,11 +811,11 @@ const AdminConsole: React.FC = () => {
                               >
                                 <span className="flex items-center gap-2">
                                   <CheckSquare
-                                    className={`w-4 h-4 ${ms.completed ? 'text-emerald-600' : 'text-slate-400'}`}
+                                    className={`w-4 h-4 ${ms.completed ? 'text-emerald-600' : 'text-slate-500'}`}
                                   />
-                                  <span className={ms.completed ? 'line-through text-slate-400' : ''}>{ms.title}</span>
+                                  <span className={ms.completed ? 'line-through text-slate-500' : ''}>{ms.title}</span>
                                 </span>
-                                <span className="font-mono text-slate-400 tabular-nums">{ms.dueDate}</span>
+                                <span className="font-mono text-slate-500 tabular-nums">{ms.dueDate}</span>
                               </button>
                             ))}
                           </div>

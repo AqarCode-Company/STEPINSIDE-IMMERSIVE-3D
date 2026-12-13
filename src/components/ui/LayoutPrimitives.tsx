@@ -62,7 +62,7 @@ export function SegmentedControl<T extends string = string>({
               {opt.icon}
               {opt.label && <span>{opt.label}</span>}
               {opt.count !== undefined && (
-                <span className="font-mono text-[11px] text-slate-400 tabular-nums">{opt.count}</span>
+                <span className="font-mono text-[11px] text-slate-500 tabular-nums">{opt.count}</span>
               )}
               {active && (
                 <motion.span
@@ -133,7 +133,7 @@ export function SegmentedControl<T extends string = string>({
         fullWidth ? 'w-full' : 'max-w-full overflow-x-auto'
       } ${className}`}
     >
-      {leadingIcon && <span className="ps-1.5 pe-0.5 text-slate-400 shrink-0">{leadingIcon}</span>}
+      {leadingIcon && <span className="ps-1.5 pe-0.5 text-slate-500 shrink-0">{leadingIcon}</span>}
       {options.map((opt) => {
         const active = opt.value === value;
         return (
@@ -225,7 +225,7 @@ export const Accordion: React.FC<AccordionProps> = ({
               >
                 <ChevronDown
                   className={`w-4 h-4 ${
-                    isOpen ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'
+                    isOpen ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500'
                   }`}
                 />
               </motion.span>

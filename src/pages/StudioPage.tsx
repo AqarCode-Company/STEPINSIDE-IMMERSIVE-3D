@@ -158,6 +158,7 @@ export const StudioPage: React.FC = () => {
         <div>
           <Breadcrumb items={[{ label: t.nav.home, onClick: () => navigate('home') }, { label: t.nav.studio }]} />
           <SectionHeading
+          level={1}
             title={locale === 'ar' ? 'استوديو StepInside التفاعلي 3D والواقع المعزز' : 'StepInside Interactive 3D & AR Studio'}
             subtitle={
               locale === 'ar'

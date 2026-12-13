@@ -170,7 +170,7 @@ export const SpatialTourViewer: React.FC<SpatialTourViewerProps> = ({
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = !isSoftwareGl;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
 
     mount.innerHTML = '';
     mount.appendChild(renderer.domElement);
@@ -709,7 +709,7 @@ export const SpatialTourViewer: React.FC<SpatialTourViewerProps> = ({
         <span className="font-semibold text-slate-900 dark:text-white">
           {locale === 'ar' ? currentWaypoint.labelAr : currentWaypoint.labelEn}
         </span>
-        <span className="text-slate-400" aria-hidden="true">·</span>
+        <span className="text-slate-500" aria-hidden="true">·</span>
         <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
           {currentWaypoint.areaSpec}
         </span>

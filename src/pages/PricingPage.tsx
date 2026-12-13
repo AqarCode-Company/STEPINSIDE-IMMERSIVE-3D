@@ -179,6 +179,7 @@ export const PricingPage: React.FC = () => {
         <div>
           <Breadcrumb items={[{ label: t.nav.home, onClick: () => navigate('home') }, { label: t.nav.pricing }]} />
           <SectionHeading
+          level={1}
             title={locale === 'ar' ? 'خطط التعاون وحاسبة نطاق المشاريع' : 'Engagement Plans & Interactive Scope Estimator'}
             subtitle={
               locale === 'ar'

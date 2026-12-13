@@ -271,7 +271,7 @@ export const HomePage: React.FC = () => {
               <SpotlightCard className="h-full p-6">
                 <div className="h-full flex flex-col justify-between gap-5">
                   <div className="space-y-2.5">
-                    <div className="text-xs font-mono text-slate-400">0{index + 1}</div>
+                    <div className="text-xs font-mono text-slate-500">0{index + 1}</div>
                     <h3 className="text-base font-bold text-slate-900 dark:text-white">{ind.name[locale]}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{ind.focus[locale]}</p>
                   </div>

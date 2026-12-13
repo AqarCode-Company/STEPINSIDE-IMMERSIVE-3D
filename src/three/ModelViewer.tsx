@@ -252,7 +252,7 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = !isSoftwareGl;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
 
     mount.innerHTML = '';
     mount.appendChild(renderer.domElement);
@@ -738,12 +738,12 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
       <div className="pointer-events-none absolute top-4 start-4 z-10 flex items-center gap-2 rounded-lg bg-white/95 dark:bg-slate-950/95 border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 shadow-sm">
         <Box className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
         <span>{label || t.hero.viewerLabel}</span>
-        <span className="text-slate-400" aria-hidden="true">·</span>
+        <span className="text-slate-500" aria-hidden="true">·</span>
         <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
           {ceilingHeight.toFixed(1)}m
         </span>
-        <span className="text-slate-400" aria-hidden="true">·</span>
-        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-600 dark:text-amber-400 tabular-nums">
+        <span className="text-slate-500" aria-hidden="true">·</span>
+        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-700 dark:text-amber-400 tabular-nums">
           <Sun className="w-3 h-3" />
           <span>
             {locale === 'ar' ? HDR_LIGHTING_PRESETS[hdrPreset].labelAr : HDR_LIGHTING_PRESETS[hdrPreset].labelEn}{' '}
@@ -752,7 +752,7 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
         </span>
         {selectedPart && (
           <>
-            <span className="text-slate-400" aria-hidden="true">·</span>
+            <span className="text-slate-500" aria-hidden="true">·</span>
             <span className="text-[11px] text-blue-600 dark:text-blue-400 font-semibold">{selectedPart}</span>
           </>
         )}

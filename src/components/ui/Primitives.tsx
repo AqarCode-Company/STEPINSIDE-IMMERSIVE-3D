@@ -58,17 +58,22 @@ export const SectionHeading: React.FC<{
   title: string;
   subtitle?: string;
   align?: 'start' | 'center';
-}> = ({ index, title, subtitle, align = 'start' }) => (
+  /** Heading level. Page-level titles pass 1 so every page has one h1. */
+  level?: 1 | 2 | 3;
+}> = ({ index, title, subtitle, align = 'start', level = 2 }) => {
+  const Heading = `h${level}` as 'h1' | 'h2' | 'h3';
+  return (
   <div className={`max-w-3xl ${align === 'center' ? 'mx-auto text-center' : ''}`}>
-    <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white [text-wrap:balance]">
+    <Heading className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white [text-wrap:balance]">
       {index ? <span className="font-mono text-blue-600 dark:text-blue-400 me-2.5">{index}.</span> : null}
       {title}
-    </h2>
+    </Heading>
     {subtitle && (
       <p className="mt-3 text-base text-slate-600 dark:text-slate-400 leading-relaxed">{subtitle}</p>
     )}
   </div>
-);
+  );
+};
 
 export const Breadcrumb: React.FC<{
   items: Array<{ label: string; onClick?: () => void }>;
@@ -107,7 +112,7 @@ export const EmptyState: React.FC<{
   onAction?: () => void;
 }> = ({ title, description, actionLabel, onAction }) => (
   <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center">
-    <Inbox className="w-8 h-8 text-slate-400 mx-auto mb-3" />
+    <Inbox className="w-8 h-8 text-slate-500 mx-auto mb-3" />
     <h3 className="text-base font-semibold text-slate-900 dark:text-white">{title}</h3>
     <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">{description}</p>
     {actionLabel && onAction && (
@@ -206,7 +211,7 @@ export const ToastContainer: React.FC = () => {
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label="Dismiss"
-              className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+              className="p-1 rounded text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>

@@ -243,14 +243,14 @@ export function Select<T extends string = string>({
                 {searchable && (
                   <div className="p-2 border-b border-slate-100 dark:border-slate-800">
                     <div className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-1.5">
-                      <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <Search className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                       <input
                         ref={searchInputRef}
                         type="text"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder={searchPlaceholder}
-                        className="w-full bg-transparent text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
+                        className="w-full bg-transparent text-xs text-slate-900 dark:text-white placeholder:text-slate-500 focus:outline-none"
                       />
                     </div>
                   </div>
@@ -325,11 +325,11 @@ export function Select<T extends string = string>({
               : 'border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white hover:border-slate-400 dark:hover:border-slate-600'
         }`}
       >
-        <span className={`truncate ${selectedOption ? '' : 'text-slate-400 dark:text-slate-500'}`}>
+        <span className={`truncate ${selectedOption ? '' : 'text-slate-500 dark:text-slate-500'}`}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <ChevronDown
-          className={`w-4 h-4 shrink-0 text-slate-400 transition-transform duration-150 ${
+          className={`w-4 h-4 shrink-0 text-slate-500 transition-transform duration-150 ${
             open ? 'rotate-180 text-blue-600 dark:text-blue-400' : ''
           }`}
         />

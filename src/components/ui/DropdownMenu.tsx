@@ -175,7 +175,7 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
         >
           {triggerIcon}
           {triggerLabel && <span>{triggerLabel}</span>}
-          <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+          <ChevronDown className={`w-3.5 h-3.5 text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
       )}
       {menuPortal}
