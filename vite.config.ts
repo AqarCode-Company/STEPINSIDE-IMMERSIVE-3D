@@ -28,6 +28,33 @@ export default defineConfig(() => {
         },
       },
     ],
+    // Pin the React production build explicitly. Without this, a build whose
+    // shell has no NODE_ENV set emits the development React bundle (~2x the
+    // size, slower runtime, dev warnings in the console).
+    define: {
+      'process.env.NODE_ENV': JSON.stringify('production'),
+    },
+    build: {
+      // Split long-lived vendor code from app code so a deploy only
+      // invalidates the app chunk, and the heavy 3D stack never rides
+      // along in the entry bundle.
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (!id.includes('node_modules')) return undefined;
+            if (id.includes('node_modules/three')) return 'vendor-three';
+            if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) {
+              return 'vendor-react';
+            }
+            if (id.includes('node_modules/motion') || id.includes('node_modules/framer-motion')) {
+              return 'vendor-motion';
+            }
+            if (id.includes('node_modules/lucide-react')) return 'vendor-icons';
+            return 'vendor';
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

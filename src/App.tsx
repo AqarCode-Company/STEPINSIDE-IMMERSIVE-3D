@@ -126,16 +126,46 @@ function AppRouter() {
   );
 }
 
+/**
+ * Moves keyboard focus to the main landmark when the route changes so
+ * keyboard and screen-reader users are not left on the old page's focus
+ * position. Must live inside AppProvider to read the route.
+ */
+function MainFocusManager() {
+  const { route, activeSolutionSlug } = useApp();
+  const firstRender = React.useRef(true);
+
+  React.useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    const main = document.getElementById('main-content');
+    if (main) {
+      main.focus({ preventScroll: true });
+    }
+  }, [route, activeSolutionSlug]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <MotionProvider>
         <AppProvider>
           <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-[#0B0F17] dark:text-slate-100">
+            <MainFocusManager />
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-blue-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-blue-600"
+            >
+              Skip to main content
+            </a>
             <ScrollProgressBar />
             <SiteHeader />
             <WorkspaceToolbar />
-            <main className="flex-1">
+            <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
               <AppRouter />
             </main>
             <SiteFooter />
