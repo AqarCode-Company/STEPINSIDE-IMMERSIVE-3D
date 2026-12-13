@@ -40,3 +40,46 @@ Date: 2026-12-13
 - Real iOS/Android AR handoff (`model-viewer`/Quick Look) on a physical device.
 - A live store install for Salla, Shopify or WooCommerce: needs a merchant account.
 - Load/soak behaviour: the free tiers cap requests per day and the app has not been profiled under concurrency.
+
+## Accessibility and performance pass (2026-12-13)
+
+Verified in a real browser against the production deployment, not by code reading alone.
+
+**Accessibility (public pages + console).** Keyboard order walked with real Tab presses,
+computed focus styles read from the live DOM, colour contrast measured on rendered text
+with gradient and layered backgrounds excluded.
+
+Fixed in this pass:
+
+- Skip link to `#main-content` plus a focusable `<main>`, and focus moved to the main
+  landmark on every route change so keyboard and screen-reader users are not left on the
+  previous page's focus position.
+- `FormField` now generates an id and wires `label[for]`, `aria-required`, `aria-invalid`
+  and `aria-describedby` to the control it wraps. Before this the visible labels were not
+  programmatically associated, so screen readers announced unnamed fields on the inquiry form.
+- Range sliders fall back to a generated id, so their labels always resolve.
+- Footer newsletter field labelled; one `h1` on every page (`SectionHeading` gained a
+  `level` prop, page titles pass `level={1}`).
+- Global `:focus-visible` ring (2px, blue in light mode, lighter blue in dark mode) instead
+  of the UA default that disappears on dark surfaces.
+- Light-mode small text raised from `slate-400` to `slate-500`, dark-mode muted text raised
+  from `slate-500` to `slate-400`, amber meter label to `amber-700`. Measured result: zero
+  text below WCAG AA on the home, solutions, studio, catalog, pricing and admin pages in
+  either theme.
+
+**Performance.**
+
+- The four photographic assets were unoptimised JPEGs (737-943 kB each, 3.2 MB total) and
+  are now WebP at the same dimensions (81-169 kB, 0.47 MB total). The home page's hero image
+  went from 738 kB to 81 kB.
+- Vendor chunks are split (react, motion, icons, three) so a deploy only invalidates the app
+  chunk, and `three` never rides in the entry bundle.
+- `process.env.NODE_ENV` is pinned in the Vite config. Without it, a build whose shell has no
+  `NODE_ENV` emits the development React bundle (404 kB vs 210 kB, plus dev warnings); the
+  Vercel build happened to set it, a local or CI build would not have.
+- Removed the `PCFSoftShadowMap` shadow type dropped in three 0.187 (console warning on every
+  3D surface).
+
+Measured first load on the home page, Brotli: HTML 1.5 kB, CSS 12 kB, JS 155 kB
+(app 34 kB + react 67 kB + motion 49 kB + icons 9 kB), hero image 81 kB. The 3D viewer's
+`three` chunk (287 kB gzip) is a separate lazy chunk loaded after the entry.
