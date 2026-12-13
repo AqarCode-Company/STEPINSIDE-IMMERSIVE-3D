@@ -513,7 +513,7 @@ export const InfiniteMarquee: React.FC<InfiniteMarqueeProps> = ({
           <span className="h-1.5 w-1.5 rounded-full bg-blue-600/80 dark:bg-blue-400/80" aria-hidden="true" />
           <span>{item.label}</span>
           {item.tag && (
-            <span className="font-mono text-[10px] text-slate-500 dark:text-slate-500">{item.tag}</span>
+            <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">{item.tag}</span>
           )}
         </div>
       ))}

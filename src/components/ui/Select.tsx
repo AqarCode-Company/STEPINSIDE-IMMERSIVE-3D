@@ -325,7 +325,7 @@ export function Select<T extends string = string>({
               : 'border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white hover:border-slate-400 dark:hover:border-slate-600'
         }`}
       >
-        <span className={`truncate ${selectedOption ? '' : 'text-slate-500 dark:text-slate-500'}`}>
+        <span className={`truncate ${selectedOption ? '' : 'text-slate-500 dark:text-slate-400'}`}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <ChevronDown
